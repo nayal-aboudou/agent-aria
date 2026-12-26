@@ -1,0 +1,255 @@
+"""C4 : les trois outils de l'agent (ADR-0004). Chaque paramètre est contrôlé ici, avant d'approcher la base.
+
+Le modèle ne reçoit jamais une erreur Python. Il reçoit un message clair, qui lui dit comment corriger sa demande. Les
+définitions `OUTILS` suivent JSON Schema, un format commun aux fournisseurs de modèles : C6 les traduira.
+"""
+
+import difflib
+import json
+import re
+import sqlite3
+from dataclasses import dataclass
+from functools import cache
+
+from agent_aria.ingestion import LIBELLES, decouper
+from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, chercher, compter, lire, normaliser, valeurs, version_base
+
+TEXTE_MAX = 6000  # caractères : la plus longue fiche actuelle en fait 5 960
+DESCRIPTION_MAX = 500  # caractères : au-delà, la recherche ralentit (1,4 seconde pour 6 000 caractères)
+ENTIER_MAX = 10**9
+NON_RENSEIGNE = "non renseigné"
+LISTES = json.loads(LIBELLES.read_text(encoding="utf-8"))
+
+_ANNEES = {
+    "annee_min": {"type": "integer", "description": "Première année gardée, incluse."},
+    "annee_max": {"type": "integer", "description": "Dernière année gardée, incluse."},
+}
+_PAYS = {"type": "string", "description": "Nom du pays en français, par exemple « France » ou « États-Unis »."}
+
+
+def _liste(champ: str, description: str) -> dict:
+    return {"type": "string", "enum": LISTES[CHAMPS_A_LIBELLES[champ]]["fr"], "description": description}
+
+
+OUTILS = [
+    {
+        "nom": "chercher_accidents",
+        "description": (
+            "Trouve les fiches ARIA dont le texte ressemble à une description. Renvoie au plus 10 fiches, avec un court extrait. "
+            "La recherche compare des mots, pas le sens : si rien ne convient, relance-la avec des synonymes ou des termes plus "
+            "techniques. Elle renvoie les fiches les plus proches, qui ne sont pas toujours pertinentes : lis l'extrait avant de "
+            "t'en servir. Ne sert pas à compter."
+        ),
+        "parametres": {
+            "type": "object",
+            "properties": {
+                "description": {"type": "string", "description": f"La situation, avec des mots précis. {DESCRIPTION_MAX} caractères au plus."},
+                **_ANNEES,
+                "pays": _PAYS,
+                "nombre": {"type": "integer", "description": f"Nombre de fiches voulues, de 1 à {LIMITE_MAX}. {LIMITE_MAX} si absent."},
+            },
+            "required": ["description"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "nom": "lire_fiche",
+        "description": (
+            "Donne la fiche complète d'un accident à partir de son numéro ARIA : texte entier, causes, conséquences, matières. "
+            "À utiliser avant d'affirmer un détail, car l'extrait d'une recherche est incomplet. « non renseigné » veut dire que "
+            "l'information manque, pas que la réponse est non."
+        ),
+        "parametres": {
+            "type": "object",
+            "properties": {"numero_aria": {"type": "integer", "description": "Le numéro ARIA, par exemple 49171."}},
+            "required": ["numero_aria"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "nom": "compter",
+        "description": (
+            "Compte les accidents de la base qui remplissent tous les filtres donnés, et peut les répartir en groupes. Seul moyen "
+            "d'obtenir un nombre exact. Compte des accidents, jamais des victimes. Pour chaque champ utilisé, indique dans combien "
+            "de fiches il est renseigné ou vide : une fiche vide n'est pas un « non ». Ne sait pas compter selon un mot du texte."
+        ),
+        "parametres": {
+            "type": "object",
+            "properties": {
+                **_ANNEES,
+                "pays": _PAYS,
+                "departement": {"type": "string", "description": "Code du département français : « 13 », « 2A », « 974 »."},
+                "commune": {"type": "string", "description": "Nom de la commune. Ajoute le département si plusieurs communes ont ce nom."},
+                "type_accident": _liste(
+                    "type_accident",
+                    "IC : installation classée (usine, entrepôt, élevage). ASP : équipement sous pression. TMDROUTE, TMDRAIL, TMDMER, "
+                    "TMDFLUV : transport de matières dangereuses par route, rail, mer ou fleuve. CANATMD : canalisation de matières "
+                    "dangereuses. CANATRANSGAZ et CANADISTRIGAZ : transport et distribution de gaz. UTILGAZ : gaz chez l'utilisateur. "
+                    "CANAVAPES : réseau de vapeur ou d'eau surchauffée. OUVRAGES HYDRAULIQUES : barrages et digues. ACCIRGIE : mines et "
+                    "carrières. STOCKSOUT : stockage souterrain. AUTREX : autre.",
+                ),
+                "type_evenement": _liste("type_evenement", "Ce qui s'est produit."),
+                "cause": _liste("cause", "Cause profonde retenue par l'analyse. Vide dans plus de la moitié des fiches."),
+                "consequence": _liste("consequence", "« MORTS » : accidents avec au moins un mort, et non le nombre de morts."),
+                "regrouper_par": {
+                    "type": "string",
+                    "enum": [*COLONNES, *CHAMPS_A_LIBELLES],
+                    "description": "Répartit le total selon ce champ, du plus grand groupe au plus petit.",
+                },
+            },
+            "required": [],
+            "additionalProperties": False,
+        },
+    },
+]
+
+
+@dataclass(frozen=True)
+class Reponse:
+    """`numeros` : fiches que le modèle a vraiment vues. Le garde-fou n'acceptera que ces citations (ADR-0005)."""
+
+    contenu: dict
+    numeros: frozenset[int] = frozenset()
+    erreur: bool = False
+
+    def texte(self) -> str:
+        """En JSON, le texte d'une fiche reste une donnée entre guillemets : il ne peut pas se mêler au reste du message."""
+        return json.dumps(self.contenu, ensure_ascii=False)
+
+
+class DemandeInvalide(Exception):
+    """La demande du modèle ne peut pas être exécutée. Le message lui est destiné."""
+
+
+def executer(base: sqlite3.Connection, nom: str, parametres: dict) -> Reponse:
+    """Seule porte d'entrée des outils."""
+    try:
+        if nom not in _FONCTIONS:
+            raise DemandeInvalide(f"L'outil « {nom} » n'existe pas. Outils disponibles : {', '.join(_FONCTIONS)}.")
+        return _FONCTIONS[nom](base, **_controler(nom, parametres))
+    except DemandeInvalide as refus:
+        return Reponse({"erreur": str(refus)}, erreur=True)
+
+
+def _controler(nom: str, parametres: dict) -> dict:
+    schema = next(outil["parametres"] for outil in OUTILS if outil["nom"] == nom)
+    if not isinstance(parametres, dict):
+        raise DemandeInvalide("Les paramètres doivent être un objet JSON.")
+    donnes = {cle: valeur for cle, valeur in parametres.items() if valeur is not None}
+    if inconnus := [str(cle) for cle in donnes if cle not in schema["properties"]]:
+        raise DemandeInvalide(f"Paramètre inconnu : {', '.join(inconnus)}. Paramètres possibles : {', '.join(schema['properties'])}.")
+    if absents := [cle for cle in schema["required"] if cle not in donnes]:
+        raise DemandeInvalide(f"Paramètre obligatoire absent : {', '.join(absents)}.")
+    propres = {cle: _valeur(cle, valeur, schema["properties"][cle]) for cle, valeur in donnes.items()}
+    if propres.get("annee_min", 0) > propres.get("annee_max", ENTIER_MAX):
+        raise DemandeInvalide("annee_min est après annee_max.")
+    return propres
+
+
+def _valeur(cle: str, valeur: object, regle: dict) -> int | str:
+    if regle["type"] == "integer":
+        if isinstance(valeur, str) and re.fullmatch(r"[0-9]{1,9}", valeur.strip()):
+            valeur = int(valeur)
+        if not isinstance(valeur, int) or isinstance(valeur, bool) or not 0 <= valeur <= ENTIER_MAX:
+            raise DemandeInvalide(f"{cle} doit être un nombre entier positif.")
+        return valeur
+    if not isinstance(valeur, str) or not _cle(valeur):
+        raise DemandeInvalide(f"{cle} doit être un texte non vide.")
+    if "enum" not in regle:
+        return valeur
+    for permise in regle["enum"]:
+        if _cle(permise) == _cle(valeur):
+            return permise
+    raise DemandeInvalide(f"« {valeur} » n'est pas une valeur de {cle}. Valeurs possibles : {' ; '.join(regle['enum'])}.")
+
+
+def _cle(texte: str) -> str:
+    """« États-Unis » et « ETATS UNIS » donnent la même clé."""
+    return " ".join(re.findall(r"[a-z0-9]+", normaliser(texte)))
+
+
+@cache
+def _ecritures(base: sqlite3.Connection, colonne: str) -> dict[str, list[str]]:
+    """Clé -> écritures exactes. La base est en lecture seule : cette liste ne change pas pendant la connexion."""
+    par_cle: dict[str, list[str]] = {}
+    for valeur in valeurs(base, colonne):
+        par_cle.setdefault(_cle(valeur), []).append(valeur)
+    return par_cle
+
+
+def _reconnaitre(base: sqlite3.Connection, colonne: str, valeur: str) -> list[str]:
+    """Écritures exactes de ce lieu. Il peut y en avoir deux : la base contient « SAINT LOUIS » et « SAINT-LOUIS »."""
+    connues, cle = _ecritures(base, colonne), _cle(valeur)
+    if cle in connues:
+        return connues[cle]
+    if colonne == "departement":
+        raise DemandeInvalide(f"Aucun département « {valeur} » dans la base. Donne son code : « 13 », « 2A » ou « 974 ».")
+    proches = [connues[x][0] for x in difflib.get_close_matches(cle, connues, n=5, cutoff=0.7)]
+    raise DemandeInvalide(
+        f"La base ne contient aucun accident dont le champ {colonne} est « {valeur} »."
+        + (f" Noms qui ressemblent, au cas où il serait mal écrit : {' ; '.join(proches)}." if proches else "")
+    )
+
+
+def _chercher_accidents(base: sqlite3.Connection, description: str, nombre: int = LIMITE_MAX, pays: str | None = None, **annees) -> Reponse:
+    if len(description) > DESCRIPTION_MAX:
+        raise DemandeInvalide(f"description trop longue : {len(description)} caractères, {DESCRIPTION_MAX} au plus.")
+    if pays is not None:
+        (pays,) = _reconnaitre(base, "pays", pays)
+    trouvees = chercher(base, description, pays=pays, limite=nombre, **annees)
+    if not trouvees:
+        return Reponse({"resultats": [], "message": "Aucune fiche ne contient ces mots avec ces filtres. Essaie d'autres mots."})
+    return Reponse({"resultats": [vars(r) for r in trouvees]}, frozenset(r.numero_aria for r in trouvees))
+
+
+def _lire_fiche(base: sqlite3.Connection, numero_aria: int) -> Reponse:
+    fiche = lire(base, numero_aria)
+    if fiche is None:
+        return Reponse({"erreur": f"Le numéro ARIA {numero_aria} n'existe pas dans la base."}, erreur=True)
+    for champ in CHAMPS_A_LIBELLES.values():  # sans la traduction anglaise
+        fiche[champ] = decouper(fiche[champ] or "", LISTES[champ]["fr"], LISTES[champ]["en"])
+    texte = fiche.pop("contenu")
+    contenu = {
+        "numero_aria": fiche["numero_aria"],
+        "titre": fiche["titre"],
+        "date": fiche["date"],
+        "commune": fiche["commune"] or "inconnue",
+        "departement": fiche["departement"] or "hors France ou inconnu",
+        "pays": fiche["pays"] or "inconnu",
+        **{champ: fiche[champ] or NON_RENSEIGNE for champ in ("activite", *CHAMPS_A_LIBELLES.values(), "matieres", "equipements", "perturbations")},
+        "echelle_europeenne": fiche["echelle"] or NON_RENSEIGNE,
+        "note_echelle": "Niveaux de gravité, jamais un nombre de victimes. Zéro peut vouloir dire « non renseigné ».",
+        "texte": texte if len(texte) <= TEXTE_MAX else texte[:TEXTE_MAX] + " [texte coupé]",
+        "url": fiche["url"] or NON_RENSEIGNE,
+    }
+    return Reponse(contenu, frozenset({numero_aria}))
+
+
+def _compter(
+    base: sqlite3.Connection, regrouper_par: str | None = None, annee_min: int | None = None, annee_max: int | None = None, **egal: str
+) -> Reponse:
+    ecritures = {champ: _reconnaitre(base, champ, v) if champ in COLONNES else [v] for champ, v in egal.items()}
+    annees = {"annee_min": annee_min, "annee_max": annee_max}
+    resultat = compter(base, egal=ecritures, regrouper_par=regrouper_par, **annees)
+    remarques = [f"Accidents recensés dans la base ARIA du {version_base(base)}, qui n'est pas exhaustive. Ce nombre n'est pas un nombre de victimes."]
+    if "commune" in ecritures and "departement" not in ecritures:
+        lieux = compter(base, egal=ecritures, regrouper_par="departement", **annees).groupes
+        if ailleurs := resultat.total - sum(n for _, n in lieux):
+            lieux.append(("hors France ou inconnu", ailleurs))
+        if len(lieux) > 1:
+            detail = ", ".join(f"{departement} ({n})" for departement, n in lieux)
+            remarques.append(f"Plusieurs communes portent ce nom. Départements : {detail}.")
+    contenu = {
+        "accidents": resultat.total,
+        "filtres": {nom: v for nom, v in annees.items() if v is not None} | {champ: " ou ".join(v) for champ, v in ecritures.items()},
+        "remplissage": {champ: {"fiches_renseignees": oui, "fiches_vides": non} for champ, (oui, non) in resultat.remplissage.items()},
+    }
+    if regrouper_par:
+        contenu["groupes"] = [{regrouper_par: valeur, "accidents": n} for valeur, n in resultat.groupes]
+        contenu["groupes_non_affiches"] = resultat.autres_groupes
+        if regrouper_par in CHAMPS_A_LIBELLES:
+            remarques.append("Une fiche peut être dans plusieurs groupes : ne pas additionner les groupes.")
+    return Reponse(contenu | {"remarques": remarques})
+
+
+_FONCTIONS = {"chercher_accidents": _chercher_accidents, "lire_fiche": _lire_fiche, "compter": _compter}

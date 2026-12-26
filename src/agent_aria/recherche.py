@@ -1,6 +1,6 @@
-"""C3 : la recherche. Avec l'ingestion, c'est le seul endroit du projet qui contient du SQL.
+"""C3 : chercher, lire et compter. Avec l'ingestion, c'est le seul endroit du projet qui contient du SQL.
 
-La description de l'utilisateur est réduite à ses mots, sans les mots vides comme « le » ou « dans ». Une fiche est
+Pour chercher, la description de l'utilisateur est réduite à ses mots, sans les mots vides comme « le » ou « dans ». Une fiche est
 retenue si elle contient au moins un de ces mots. BM25 classe ensuite les fiches : un mot rare compte plus qu'un mot
 fréquent, et un texte court plus qu'un texte long. Les réglages essayés et leurs mesures sont dans DOC-07.
 """
@@ -15,6 +15,11 @@ from agent_aria.ingestion import BASE
 
 LIMITE_MAX = 10
 MOTS_EXTRAIT = 40
+GROUPES_MAX = 30
+
+# Ce qu'on peut compter ou filtrer. Les colonnes contiennent une seule valeur, les champs à libellés plusieurs.
+COLONNES = ("annee", "pays", "departement", "commune")
+CHAMPS_A_LIBELLES = {"type_accident": "type_accident", "type_evenement": "type_evenement", "cause": "causes", "consequence": "consequences"}
 
 
 def normaliser(texte: str) -> str:
@@ -99,3 +104,93 @@ def _resultat(base: sqlite3.Connection, requete: str, numero: int) -> Resultat:
     ).fetchone()
     lieu = ", ".join(x for x in (commune, pays) if x) or "lieu inconnu"
     return Resultat(numero, titre, date, lieu, " ".join(extrait.split()))
+
+
+def lire(base: sqlite3.Connection, numero: int) -> dict | None:
+    """Toutes les colonnes d'une fiche, ou None si ce numéro n'est pas dans la base."""
+    curseur = base.execute("SELECT * FROM accident WHERE numero_aria = ?", (numero,))
+    ligne = curseur.fetchone()
+    return None if ligne is None else dict(zip((c[0] for c in curseur.description), ligne))
+
+
+def valeurs(base: sqlite3.Connection, colonne: str) -> list[str]:
+    """Valeurs présentes dans la base pour le pays, le département ou la commune."""
+    if colonne not in COLONNES:
+        raise ValueError(f"colonne inconnue : {colonne}")
+    return [v for (v,) in base.execute(f"SELECT DISTINCT {colonne} FROM accident WHERE {colonne} IS NOT NULL ORDER BY 1")]
+
+
+def version_base(base: sqlite3.Connection) -> str:
+    return base.execute("SELECT version_source FROM ingestion").fetchone()[0]
+
+
+@dataclass(frozen=True)
+class Comptage:
+    total: int
+    groupes: list[tuple[str | int, int]]  # du plus grand au plus petit
+    autres_groupes: int  # nombre de groupes non affichés
+    remplissage: dict[str, tuple[int, int]]  # champ -> (fiches où il est renseigné, fiches où il est vide)
+
+
+def compter(
+    base: sqlite3.Connection,
+    *,
+    annee_min: int | None = None,
+    annee_max: int | None = None,
+    egal: dict[str, list[str]] | None = None,
+    regrouper_par: str | None = None,
+) -> Comptage:
+    """Nombre de fiches qui remplissent tous les filtres. `egal` associe à chaque champ les écritures acceptées de sa valeur.
+
+    Pour chaque champ utilisé, on compte aussi les fiches où il est vide, sans tenir compte du filtre sur ce champ : c'est la
+    règle R4 de DOC-05. « Vide » veut dire non renseigné, jamais « non ».
+    """
+    conditions = {champ: _condition(champ, len(ecritures)) for champ, ecritures in (egal or {}).items()}
+    parametres: dict[str, tuple] = {champ: tuple(ecritures) for champ, ecritures in (egal or {}).items()}
+    for nom, condition, valeur in (("annee_min", "annee >= ?", annee_min), ("annee_max", "annee <= ?", annee_max)):
+        if valeur is not None:
+            conditions[nom], parametres[nom] = condition, (valeur,)
+
+    def filtre(sauf: str | None = None) -> tuple[str, list]:
+        gardes = [nom for nom in conditions if nom != sauf]
+        return " AND ".join(conditions[nom] for nom in gardes) or "1", [v for nom in gardes for v in parametres[nom]]
+
+    ou, valeurs_ou = filtre()
+    (total,) = base.execute(f"SELECT count(*) FROM accident WHERE {ou}", valeurs_ou).fetchone()
+
+    remplissage = {}
+    for champ in dict.fromkeys([*(egal or {}), *([regrouper_par] if regrouper_par else [])]):
+        if champ == "annee":  # jamais vide
+            continue
+        sans_lui, valeurs_sans_lui = filtre(sauf=champ)
+        colonne = _colonne(champ)
+        remplies, toutes = base.execute(f"SELECT count({colonne}), count(*) FROM accident WHERE {sans_lui}", valeurs_sans_lui).fetchone()
+        remplissage[champ] = (remplies, toutes - remplies)
+
+    groupes = []
+    if regrouper_par in CHAMPS_A_LIBELLES:
+        groupes = base.execute(
+            f"SELECT libelle, count(*) FROM libelle WHERE champ = ? AND numero_aria IN (SELECT numero_aria FROM accident WHERE {ou}) "
+            "GROUP BY libelle ORDER BY 2 DESC, 1",
+            [CHAMPS_A_LIBELLES[regrouper_par], *valeurs_ou],
+        ).fetchall()
+    elif regrouper_par:
+        colonne = _colonne(regrouper_par)
+        groupes = base.execute(
+            f"SELECT {colonne}, count(*) FROM accident WHERE {ou} AND {colonne} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1", valeurs_ou
+        ).fetchall()
+    return Comptage(total, groupes[:GROUPES_MAX], max(0, len(groupes) - GROUPES_MAX), remplissage)
+
+
+def _colonne(champ: str) -> str:
+    """Nom de colonne tiré d'une liste fermée : aucun texte reçu de l'extérieur n'entre dans le SQL."""
+    if champ in COLONNES:
+        return champ
+    return CHAMPS_A_LIBELLES[champ]
+
+
+def _condition(champ: str, nombre: int) -> str:
+    marques = ", ".join("?" * nombre)
+    if champ in CHAMPS_A_LIBELLES:
+        return f"numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = '{CHAMPS_A_LIBELLES[champ]}' AND libelle IN ({marques}))"
+    return f"{_colonne(champ)} IN ({marques})"

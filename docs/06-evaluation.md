@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-`DOC-06` · Version 1.1 · État : ajout à valider · 26/12/2026
+`DOC-06` · Version 1.1 · État : validé · 26/12/2026
 
 Les questions et les réponses attendues sont dans [questions.md](../evaluation/questions.md).
 

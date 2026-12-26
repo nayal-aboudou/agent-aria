@@ -4,18 +4,15 @@ Le fichier est relu ici d'une autre façon que dans le chargement (d'un seul blo
 ignorés tant que les données n'ont pas été téléchargées et chargées.
 """
 
-import csv
-import io
 import re
 import sqlite3
 from contextlib import closing
 
 import pytest
+from conftest import FICHIER
 
 from agent_aria.ingestion import BASE, COPIES
-from agent_aria.telechargement import DOSSIER_BRUT, SOURCE, Source
 
-FICHIER = DOSSIER_BRUT / Source.lire(SOURCE).fichier_local
 pytestmark = pytest.mark.skipif(not (BASE.exists() and FICHIER.exists()), reason="données ARIA absentes")
 
 
@@ -24,15 +21,6 @@ def base():
     with closing(sqlite3.connect(f"{BASE.as_uri()}?mode=ro", uri=True)) as connexion:
         connexion.row_factory = sqlite3.Row
         yield connexion
-
-
-@pytest.fixture(scope="module")
-def officiel():
-    texte = FICHIER.read_bytes().decode("cp1252")
-    fiches = {}
-    for fiche in csv.DictReader(io.StringIO(texte[texte.index("Titre;") :], newline=""), delimiter=";"):
-        fiches.setdefault(int(fiche["ARIA Number"]), fiche)
-    return fiches
 
 
 def test_chaque_valeur_vient_du_fichier(base, officiel):

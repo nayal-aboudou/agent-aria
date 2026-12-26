@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.4 · État : validé · 26/12/2026
+`DOC-03` · Version 1.5 · État : ajout à valider · 26/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -150,11 +150,25 @@ erDiagram
 
 | Outil | Entrée | Sortie | Limites |
 |---|---|---|---|
-| `chercher_accidents` | description, et au choix : années, pays, nombre de résultats | numéro, titre, date, lieu, extrait | 10 résultats au plus, extraits courts |
+| `chercher_accidents` | description (500 caractères au plus), et au choix : années, pays, nombre de résultats | numéro, titre, date, lieu, extrait | 10 résultats au plus, extraits courts |
 | `lire_fiche` | numéro ARIA | fiche complète, ou « introuvable » | texte très long coupé, avec la mention « coupé » |
-| `compter` | filtres, et regroupement choisi dans une liste fermée | total et détail par groupe | aucune colonne hors liste |
+| `compter` | filtres, et regroupement choisi dans une liste fermée | total, détail par groupe, et fiches où le champ est vide | aucune colonne hors liste, 30 groupes au plus |
 
 Une erreur d'outil revient au modèle sous forme de message clair, pour qu'il puisse corriger sa demande. Elle n'arrête pas l'agent.
+
+**Filtres de `compter` :** années, pays, département, commune, type d'accident, type d'événement, cause, conséquence.
+
+Choix faits en écrivant les outils :
+
+- **Le vide est toujours annoncé.** Exemple pour 2020 à 2025 : 10 505 accidents, dont 2 698 avec une cause renseignée et 7 807 sans.
+- **Lieu absent de la base :** l'outil le dit et propose des noms qui ressemblent. Il ne devine jamais à la place de l'utilisateur.
+- **Deux orthographes, une commune :** 11 communes sont écrites de deux façons, comme « SAINT LOUIS » et « SAINT-LOUIS ». `compter` les additionne.
+- **Même nom, plusieurs communes :** Saint-Louis existe dans quatre départements. Le détail est donné avec le total.
+- **Réponse en JSON :** le texte d'une fiche reste entre guillemets. Il ne peut pas se faire passer pour un message du programme.
+- **Numéros vus :** chaque réponse liste à part les fiches montrées au modèle. Le garde-fou C7 s'en servira.
+
+**Hors de portée :** compter selon un mot du texte, par exemple « combien d'accidents parlent de lithium ». Un mot cité n'est pas une cause :
+le nombre aurait l'air exact et serait trompeur. L'agent devra le dire.
 
 ## 7. Zoom : la boucle de l'agent
 

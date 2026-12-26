@@ -8,10 +8,10 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.4 | validé | 26/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.4 | validé | 26/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.5 | ajout à valider | 26/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.5 | validé | 26/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
-| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | ajout à valider | 26/12/2026 |
+| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | validé | 26/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.2 | en rédaction | 26/12/2026 |
 
 ## Décisions
@@ -62,3 +62,6 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 26/12/2026 | ADR-0007 | | Proposée |
 | 26/12/2026 | ADR-0007 | | Essai fait : 7 sur 24 au lieu de 12, recherche par le sens écartée |
 | 26/12/2026 | DOC-07 | 0.2 | Essai de la recherche par le sens ajouté |
+| 26/12/2026 | DOC-06 | 1.1 | 24 descriptions validées par Nayal |
+| 26/12/2026 | DOC-03 | 1.5 | Contrats des outils précisés après leur écriture |
+| 26/12/2026 | DOC-04 | 1.5 | EF-02 et EF-03 réussies, ENF-06 en cours |

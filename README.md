@@ -10,7 +10,8 @@ Un agent qui retrouve les leçons des accidents industriels passés, et cite ses
 | Données : téléchargement contrôlé et base SQLite | fait |
 | Questions de test : 15 de réglage, 30 d'examen | fait |
 | Recherche par mots, mesurée dans le [rapport](docs/07-recherche.md) | fait |
-| Outils, agent, examen, démonstration | à faire |
+| Trois outils pour l'agent : chercher, lire une fiche, compter | fait |
+| Agent, examen, démonstration | à faire |
 
 ## Lancer
 
