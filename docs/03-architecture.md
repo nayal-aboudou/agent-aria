@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.1 · État : validé · 26/12/2026
+`DOC-03` · Version 1.2 · État : validé · 26/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -21,13 +21,13 @@ Les exigences complètes sont dans [DOC-02](02-exigences.md). Trois d'entre elle
 | Grandeur | Valeur | Preuve |
 |---|---|---|
 | Fichier source | 86,9 Mo | [constaté] taille annoncée par le serveur |
-| Fiches | plus de 60 000 | [lu] page data.gouv.fr |
-| Taille moyenne d'une fiche | environ 1,4 Ko (86,9 Mo ÷ 60 000) | [supposé] |
-| Toute la base en tokens | environ 25 millions | [supposé] 3,5 caractères par token |
+| Fiches | 65 760 | [constaté] [DOC-05](05-qualite-donnees.md) |
+| Texte d'une fiche | 418 caractères en médiane, 5 960 au maximum | [constaté] |
+| Tout le fichier en tokens | environ 25 millions, dont 12 pour les textes seuls | [supposé] 3,5 caractères par token |
 | Base SQLite avec index | 200 à 250 Mo | [supposé] |
 | Utilisateurs | 1 à la fois | choix de la version 1 |
 
-**Ce qu'on en tire :** la base entière est environ 25 fois trop grande pour une fenêtre d'un million de tokens. On ne peut pas « tout donner au
+**Ce qu'on en tire :** même réduite à ses textes, la base est environ 12 fois trop grande pour une fenêtre d'un million de tokens. On ne peut pas « tout donner au
 modèle » : il faut chercher d'abord, puis lui donner quelques fiches. À l'inverse, 250 Mo tiennent largement sur un PC : aucun
 serveur de base de données n'est nécessaire.
 
@@ -95,7 +95,7 @@ outils ». On peut donc le tester avec un faux modèle, sans réseau et sans rie
 
 ## 5. Données
 
-Schéma **provisoire** : les colonnes du fichier officiel seront constatées à l'étape 1.
+Schéma **provisoire** : il sera fixé avec les règles de chargement de [DOC-05](05-qualite-donnees.md), une fois validées.
 
 ```mermaid
 erDiagram
