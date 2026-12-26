@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.2 · État : validé · 26/12/2026
+`DOC-03` · Version 1.3 · État : validé · 26/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -24,11 +24,11 @@ Les exigences complètes sont dans [DOC-02](02-exigences.md). Trois d'entre elle
 | Fiches | 65 760 | [constaté] [DOC-05](05-qualite-donnees.md) |
 | Texte d'une fiche | 418 caractères en médiane, 5 960 au maximum | [constaté] |
 | Tout le fichier en tokens | environ 25 millions, dont 12 pour les textes seuls | [supposé] 3,5 caractères par token |
-| Base SQLite avec index | 200 à 250 Mo | [supposé] |
+| Base SQLite avec index | 180 Mo | [constaté] |
 | Utilisateurs | 1 à la fois | choix de la version 1 |
 
 **Ce qu'on en tire :** même réduite à ses textes, la base est environ 12 fois trop grande pour une fenêtre d'un million de tokens. On ne peut pas « tout donner au
-modèle » : il faut chercher d'abord, puis lui donner quelques fiches. À l'inverse, 250 Mo tiennent largement sur un PC : aucun
+modèle » : il faut chercher d'abord, puis lui donner quelques fiches. À l'inverse, 180 Mo tiennent largement sur un PC : aucun
 serveur de base de données n'est nécessaire.
 
 ## 3. Vue d'ensemble
@@ -95,37 +95,40 @@ outils ». On peut donc le tester avec un faux modèle, sans réseau et sans rie
 
 ## 5. Données
 
-Schéma **provisoire** : il sera fixé avec les règles de chargement de [DOC-05](05-qualite-donnees.md), une fois validées.
+Schéma fixé avec les règles de chargement de [DOC-05](05-qualite-donnees.md).
 
 ```mermaid
 erDiagram
     INGESTION ||--o{ ACCIDENT : charge
     INGESTION ||--o{ REJET : ecarte
+    ACCIDENT ||--o{ LIBELLE : porte
     ACCIDENT ||--|| ACCIDENT_FTS : indexe
     INGESTION {
-        int id PK
-        string url
         string version_source
+        string url
         string sha256
-        string date_chargement
         int lignes_lues
         int lignes_chargees
         int lignes_rejetees
     }
     ACCIDENT {
         int numero_aria PK
-        int ingestion_id FK
         int ligne_source
-        string titre
         string date
+        int annee
         string pays
-        string type_accident
-        string matieres
+        string titre
+        string causes
         string contenu
+        string autres "13 colonnes du fichier"
+    }
+    LIBELLE {
+        string champ PK
+        string libelle PK
+        int numero_aria PK
     }
     REJET {
         int ligne_source PK
-        int ingestion_id FK
         string raison
         string texte_brut
     }
@@ -138,6 +141,8 @@ erDiagram
 
 - **Aucune perte silencieuse :** lignes lues = chargées + rejetées, sinon l'ingestion échoue.
 - **Retour à la source :** chaque fiche garde le numéro de sa ligne dans le fichier d'origine.
+- **Une base, une ingestion :** la table INGESTION n'a qu'une ligne. La base ne contient pas l'heure, donc deux chargements donnent le même fichier.
+- **LIBELLE sert à compter :** une ligne par événement, type, cause ou conséquence, en français seulement.
 - **Fichier brut jamais modifié.** Une nouvelle version d'ARIA donne une nouvelle base, on ne met pas l'ancienne à jour.
 
 ## 6. Contrats des outils
@@ -230,7 +235,7 @@ quelques millisecondes de recherche. [supposé, à mesurer aux étapes 3 et 5]
 agent-aria/
   docs/            documents numérotés, registre, décisions
   scripts/         contrôle de la traçabilité
-  sources/         fiche du fichier officiel attendu : adresse, taille, empreinte
+  sources/         fiche du fichier officiel attendu, liste fermée des libellés
   src/agent_aria/  téléchargement, ingestion, recherche, outils, agent, garde_fous, journal, evaluation, interface
   tests/           un fichier par composant
   evaluation/      15 questions de réglage, 30 questions d'examen, rapports
