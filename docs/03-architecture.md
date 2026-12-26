@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.5 · État : ajout à valider · 26/12/2026
+`DOC-03` · Version 1.6 · État : ajout à valider · 26/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -205,7 +205,23 @@ numéro réel mais jamais consulté est donc refusé aussi, car le modèle l'aur
 
 **Ce que ce contrôle ne garantit pas :** que la fiche citée dise bien ce que la réponse affirme. C'est l'examen de l'étape 6 qui le mesure.
 
+La réponse commence par un statut, `SOURCES`, `COMPTAGE` ou `REFUS`, que les garde-fous contrôlent ([ADR-0008](decisions/0008-statut-de-la-reponse.md)).
+
 L'historique ne fait que s'allonger : une correction s'ajoute à la suite, on ne réécrit jamais un message passé.
+
+**Limites par défaut, réglables :**
+
+| Limite | Valeur | Pourquoi |
+|---|---|---|
+| Tours par question | 8 | évite de tourner en rond |
+| Coût par question | 0,25 $ | environ deux fois l'estimation la plus chère d'ADR-0006 [supposé] |
+| Coût total du journal | 5 $ | arrête tout, même après un redémarrage |
+| Durée par question | 120 secondes | l'utilisateur attend |
+
+Elles sont vérifiées avant chaque appel au modèle. Le coût d'un appel n'est connu qu'après : le plafond peut donc être dépassé d'un appel, jamais de deux.
+
+**Une question finit toujours dans un de ces états :** acceptée, bloquée, limite atteinte, refus du fournisseur, panne ou erreur interne. Le refus du
+fournisseur est prévu, car des questions sur des explosions ou des toxiques peuvent déclencher ses filtres. [supposé]
 
 ## 8. Ce qui peut casser
 
@@ -226,6 +242,8 @@ Pendant l'évaluation, une panne technique n'est **jamais** comptée comme une m
 
 Chaque ligne du journal contient : identifiant, heure, question, **version de la base et empreinte du fichier source**, commit
 du code, version de la consigne, modèle, liste des appels d'outils, réponse, numéros cités, verdict des garde-fous, tokens, coût et durée.
+
+Le journal est un fichier JSON Lines dans `data/`, jamais envoyé sur Git, car il contient des extraits de fiches.
 
 On peut donc remonter le fil : réponse → numéro ARIA → fiche → ligne du fichier officiel → page data.gouv.fr.
 
@@ -251,7 +269,7 @@ agent-aria/
   docs/            documents numérotés, registre, décisions
   scripts/         contrôle de la traçabilité
   sources/         fiche du fichier officiel attendu, liste fermée des libellés
-  src/agent_aria/  téléchargement, ingestion, recherche, outils, agent, garde_fous, journal, evaluation, interface
+  src/agent_aria/  téléchargement, ingestion, recherche, outils, modele, consigne, agent, garde_fous, journal, evaluation, interface
   tests/           un fichier par composant
   evaluation/      15 questions de réglage, 30 questions d'examen, rapports
   data/            fichier brut et base (jamais dans Git)

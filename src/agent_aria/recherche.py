@@ -120,8 +120,9 @@ def valeurs(base: sqlite3.Connection, colonne: str) -> list[str]:
     return [v for (v,) in base.execute(f"SELECT DISTINCT {colonne} FROM accident WHERE {colonne} IS NOT NULL ORDER BY 1")]
 
 
-def version_base(base: sqlite3.Connection) -> str:
-    return base.execute("SELECT version_source FROM ingestion").fetchone()[0]
+def provenance(base: sqlite3.Connection) -> tuple[str, str]:
+    """Version du fichier officiel et son empreinte SHA-256."""
+    return base.execute("SELECT version_source, sha256 FROM ingestion").fetchone()
 
 
 @dataclass(frozen=True)

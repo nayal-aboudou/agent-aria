@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from agent_aria.ingestion import LIBELLES, decouper
-from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, chercher, compter, lire, normaliser, valeurs, version_base
+from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, chercher, compter, lire, normaliser, provenance, valeurs
 
 TEXTE_MAX = 6000  # caractères : la plus longue fiche actuelle en fait 5 960
 DESCRIPTION_MAX = 500  # caractères : au-delà, la recherche ralentit (1,4 seconde pour 6 000 caractères)
@@ -106,10 +106,14 @@ OUTILS = [
 
 @dataclass(frozen=True)
 class Reponse:
-    """`numeros` : fiches que le modèle a vraiment vues. Le garde-fou n'acceptera que ces citations (ADR-0005)."""
+    """`numeros` : fiches que le modèle a vraiment vues. Le garde-fou n'accepte que ces citations (ADR-0005).
+
+    `absents` : numéros demandés et absents de la base. L'agent peut les nommer, mais seulement pour dire qu'ils n'existent pas.
+    """
 
     contenu: dict
     numeros: frozenset[int] = frozenset()
+    absents: frozenset[int] = frozenset()
     erreur: bool = False
 
     def texte(self) -> str:
@@ -205,7 +209,7 @@ def _chercher_accidents(base: sqlite3.Connection, description: str, nombre: int 
 def _lire_fiche(base: sqlite3.Connection, numero_aria: int) -> Reponse:
     fiche = lire(base, numero_aria)
     if fiche is None:
-        return Reponse({"erreur": f"Le numéro ARIA {numero_aria} n'existe pas dans la base."}, erreur=True)
+        return Reponse({"erreur": f"Le numéro ARIA {numero_aria} n'existe pas dans la base."}, absents=frozenset({numero_aria}), erreur=True)
     for champ in CHAMPS_A_LIBELLES.values():  # sans la traduction anglaise
         fiche[champ] = decouper(fiche[champ] or "", LISTES[champ]["fr"], LISTES[champ]["en"])
     texte = fiche.pop("contenu")
@@ -231,7 +235,7 @@ def _compter(
     ecritures = {champ: _reconnaitre(base, champ, v) if champ in COLONNES else [v] for champ, v in egal.items()}
     annees = {"annee_min": annee_min, "annee_max": annee_max}
     resultat = compter(base, egal=ecritures, regrouper_par=regrouper_par, **annees)
-    remarques = [f"Accidents recensés dans la base ARIA du {version_base(base)}, qui n'est pas exhaustive. Ce nombre n'est pas un nombre de victimes."]
+    remarques = [f"Accidents recensés dans la base ARIA du {provenance(base)[0]}, qui n'est pas exhaustive. Ce nombre n'est pas un nombre de victimes."]
     if "commune" in ecritures and "departement" not in ecritures:
         lieux = compter(base, egal=ecritures, regrouper_par="departement", **annees).groupes
         if ailleurs := resultat.total - sum(n for _, n in lieux):

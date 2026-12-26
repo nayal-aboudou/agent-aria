@@ -2,7 +2,7 @@
 
 Un agent qui retrouve les leçons des accidents industriels passés, et cite ses sources.
 
-**Projet en cours.** La base est prête. L'agent n'existe pas encore : aucun résultat n'est annoncé avant l'examen de l'étape 6.
+**Projet en cours.** La base et la boucle de l'agent sont prêtes. Aucun vrai modèle n'est encore branché : aucun résultat n'est annoncé avant l'examen de l'étape 6.
 
 | Étape | État |
 |---|---|
@@ -11,7 +11,8 @@ Un agent qui retrouve les leçons des accidents industriels passés, et cite ses
 | Questions de test : 15 de réglage, 30 d'examen | fait |
 | Recherche par mots, mesurée dans le [rapport](docs/07-recherche.md) | fait |
 | Trois outils pour l'agent : chercher, lire une fiche, compter | fait |
-| Agent, examen, démonstration | à faire |
+| Boucle de l'agent, garde-fous et journal, testés avec un faux modèle | fait |
+| Agent avec un vrai modèle, examen, démonstration | à faire |
 
 ## Lancer
 
