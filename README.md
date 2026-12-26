@@ -2,7 +2,7 @@
 
 Un agent qui retrouve les leçons des accidents industriels passés, et cite ses sources.
 
-**Projet en cours.** La base et la boucle de l'agent sont prêtes. Aucun vrai modèle n'est encore branché : aucun résultat n'est annoncé avant l'examen de l'étape 6.
+**Projet en cours.** La base et la boucle de l'agent sont prêtes. Un vrai modèle est branché et trois questions de réglage ont été essayées : aucun résultat n'est annoncé avant l'examen de l'étape 6.
 
 | Étape | État |
 |---|---|
@@ -24,6 +24,13 @@ uv run python -m agent_aria.telechargement   # 86,9 Mo depuis data.gouv.fr
 uv run python -m agent_aria.ingestion        # construit data/aria.sqlite, environ 30 secondes
 uv run pytest
 uv run python scripts/verifier_questions.py   # contrôle les 45 questions dans la base
+```
+
+Pour poser une question, il faut une clé gratuite de [Google AI Studio](https://aistudio.google.com/api-keys), écrite dans un fichier `.env` à la
+racine : `GEMINI_API_KEY=...`. Git ignore ce fichier. En version gratuite, Google peut utiliser les textes envoyés : n'y mets rien de personnel.
+
+```shell
+uv run python -m agent_aria.interface "Que retenir des incendies de silos ?"
 ```
 
 ## Données

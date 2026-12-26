@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.6 · État : ajout à valider · 26/12/2026
+`DOC-03` · Version 1.7 · État : ajout à valider · 26/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -218,6 +218,9 @@ L'historique ne fait que s'allonger : une correction s'ajoute à la suite, on ne
 | Coût total du journal | 5 $ | arrête tout, même après un redémarrage |
 | Durée par question | 120 secondes | l'utilisateur attend |
 
+Avec la version gratuite de Gemini, le coût vaut 0 : seuls les tours et la durée arrêtent l'agent. Si la facturation est activée un jour, il
+faut écrire les prix dans `modele_gemini.py`, sinon les plafonds de coût ne servent à rien.
+
 Elles sont vérifiées avant chaque appel au modèle. Le coût d'un appel n'est connu qu'après : le plafond peut donc être dépassé d'un appel, jamais de deux.
 
 **Une question finit toujours dans un de ces états :** acceptée, bloquée, limite atteinte, refus du fournisseur, panne ou erreur interne. Le refus du
@@ -232,7 +235,8 @@ fournisseur est prévu, car des questions sur des explosions ou des toxiques peu
 | Caractères spéciaux dans la recherche | test dédié | la requête est neutralisée avant l'index |
 | Aucun résultat | liste vide | l'agent reformule, puis refuse |
 | L'agent tourne en rond | 8 tours ou plafond de coût atteint | arrêt et message honnête |
-| Modèle indisponible ou trop lent | erreur ou délai dépassé | nouvel essai limité, puis échec enregistré à part |
+| Modèle indisponible ou trop lent | erreur ou délai dépassé | trois nouveaux essais au plus en 60 secondes, puis échec enregistré à part |
+| Quota gratuit du jour épuisé | code `quota_exceeded` | aucun nouvel essai, panne enregistrée à part |
 | Numéro ARIA inventé | garde-fou C7 | une correction, puis réponse bloquée |
 | Consigne cachée dans une fiche | test avec une fiche piégée | le texte des fiches est présenté comme une donnée, et les outils ne savent que lire |
 
@@ -269,7 +273,7 @@ agent-aria/
   docs/            documents numérotés, registre, décisions
   scripts/         contrôle de la traçabilité
   sources/         fiche du fichier officiel attendu, liste fermée des libellés
-  src/agent_aria/  téléchargement, ingestion, recherche, outils, modele, consigne, agent, garde_fous, journal, evaluation, interface
+  src/agent_aria/  téléchargement, ingestion, recherche, outils, modele, modele_gemini, consigne, agent, garde_fous, journal, evaluation, interface
   tests/           un fichier par composant
   evaluation/      15 questions de réglage, 30 questions d'examen, rapports
   data/            fichier brut et base (jamais dans Git)

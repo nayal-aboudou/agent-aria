@@ -8,8 +8,8 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.6 | ajout à valider | 26/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.6 | validé | 26/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.7 | ajout à valider | 26/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.8 | validé | 26/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | validé | 26/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.2 | en rédaction | 26/12/2026 |
@@ -23,7 +23,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0003](decisions/0003-boucle-ecrite-a-la-main.md) | Boucle écrite à la main | validée |
 | [ADR-0004](decisions/0004-outils-sans-sql-libre.md) | Outils contrôlés, pas de SQL libre | validée |
 | [ADR-0005](decisions/0005-citations-verifiees-par-programme.md) | Citations vérifiées par programme | validée |
-| [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | ouverte |
+| [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | Gemini gratuit pour commencer, à confirmer sur les 15 questions de réglage |
 | [ADR-0007](decisions/0007-recherche-par-le-sens.md) | Pas de recherche par le sens dans la version 1 | écartée après essai |
 | [ADR-0008](decisions/0008-statut-de-la-reponse.md) | La réponse annonce son statut | proposée |
 
@@ -69,3 +69,8 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 26/12/2026 | ADR-0008 | | Proposée |
 | 26/12/2026 | DOC-03 | 1.6 | Limites, états de fin et statut de la réponse |
 | 26/12/2026 | DOC-04 | 1.6 | EF-04, ENF-01, ENF-02, ENF-05 et ENF-08 réussies avec un faux modèle |
+| 26/12/2026 | ADR-0006 | | Gemini 3.5 Flash-Lite gratuit choisi par Nayal pour commencer |
+| 26/12/2026 | DOC-03 | 1.7 | Quota gratuit, nouveaux essais et coût nul |
+| 26/12/2026 | DOC-04 | 1.7 | T-21 ajouté pour ENF-08, EF-06 en cours |
+| 26/12/2026 | ADR-0006 | | Premier essai réel : 3 questions de réglage réussies sur 3 |
+| 26/12/2026 | DOC-04 | 1.8 | Premier essai réel mentionné |
