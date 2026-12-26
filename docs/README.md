@@ -1,0 +1,43 @@
+# Registre des documents
+
+Point d'entrée de la documentation. Un document absent de ce registre n'existe pas pour le projet.
+
+## Documents
+
+| ID | Document | Version | État | Date |
+|---|---|---|---|---|
+| DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
+| DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.0 | validé | 26/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.0 | validé | 26/12/2026 |
+
+## Décisions
+
+| ID | Sujet | État |
+|---|---|---|
+| [ADR-0001](decisions/0001-source-officielle.md) | Base officielle du BARPI | validée |
+| [ADR-0002](decisions/0002-sqlite-fts5.md) | SQLite et recherche plein texte | validée |
+| [ADR-0003](decisions/0003-boucle-ecrite-a-la-main.md) | Boucle écrite à la main | validée |
+| [ADR-0004](decisions/0004-outils-sans-sql-libre.md) | Outils contrôlés, pas de SQL libre | validée |
+| [ADR-0005](decisions/0005-citations-verifiees-par-programme.md) | Citations vérifiées par programme | validée |
+| [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | ouverte |
+
+## Règles
+
+1. **Identifiants fixes** : DOC, ADR, EF, ENF, C et T ne sont jamais réutilisés.
+2. **Versions** : 0.x en rédaction, 1.0 à la validation par Nayal, 1.x pour un ajout, 2.0 si le sens change.
+3. **Une décision validée ne se réécrit pas.** Si elle change, une nouvelle fiche la remplace et l'ancienne pointe vers elle.
+4. **Un commit par sujet**, avec l'identifiant concerné : `DOC-03 : ajout du circuit d'évaluation`.
+5. **La matrice est mise à jour dans le même commit** que le code ou le test qu'elle décrit.
+6. **Contrôle automatique** avant chaque commit : `python scripts/verifier_tracabilite.py`.
+
+## Historique
+
+| Date | Document | Version | Changement |
+|---|---|---|---|
+| 26/12/2026 | DOC-01 | 1.0 | Cadrage lu et accepté par Nayal |
+| 26/12/2026 | DOC-01 | 1.1 | Étape d'architecture ajoutée à la demande de Nayal, décisions déplacées dans des fiches |
+| 26/12/2026 | DOC-02, DOC-03, DOC-04 | 0.1 | Première rédaction |
+| 26/12/2026 | ADR-0001 à ADR-0006 | | Première rédaction |
+| 26/12/2026 | DOC-02, DOC-03, DOC-04 | 1.0 | Architecture acceptée par Nayal, fin de l'étape 0 bis |
+| 26/12/2026 | ADR-0001 à ADR-0005 | | Validées. ADR-0006 reste ouverte |

@@ -1,0 +1,237 @@
+# Architecture
+
+`DOC-03` · Version 1.0 · État : validé · 26/12/2026
+
+L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
+contrats, zoom sur le cœur, pannes, passage à l'échelle.
+
+Niveau de preuve : **[constaté]** vérifié sur le PC ou en ligne, **[lu]** annoncé par une source, **[supposé]** estimation à remplacer
+par une mesure.
+
+## 1. Besoins qui dictent l'architecture
+
+Les exigences complètes sont dans [DOC-02](02-exigences.md). Trois d'entre elles décident de presque tout :
+
+- **ENF-01, citations toujours vraies.** On ne fait pas confiance au modèle : un programme vérifie.
+- **EF-06, l'agent choisit ses outils.** Il faut une boucle, donc des limites et un journal.
+- **ENF-02, traçabilité.** Toute réponse doit pouvoir être expliquée après coup.
+
+## 2. Ordres de grandeur
+
+| Grandeur | Valeur | Preuve |
+|---|---|---|
+| Fichier source | 86,9 Mo | [constaté] taille annoncée par le serveur |
+| Fiches | plus de 60 000 | [lu] page data.gouv.fr |
+| Taille moyenne d'une fiche | environ 1,4 Ko (86,9 Mo ÷ 60 000) | [supposé] |
+| Toute la base en tokens | environ 25 millions | [supposé] 3,5 caractères par token |
+| Base SQLite avec index | 200 à 250 Mo | [supposé] |
+| Utilisateurs | 1 à la fois | choix de la version 1 |
+
+**Ce qu'on en tire :** la base entière est environ 25 fois trop grande pour une fenêtre d'un million de tokens. On ne peut pas « tout donner au
+modèle » : il faut chercher d'abord, puis lui donner quelques fiches. À l'inverse, 250 Mo tiennent largement sur un PC : aucun
+serveur de base de données n'est nécessaire.
+
+## 3. Vue d'ensemble
+
+Trois circuits séparés, qui ne partagent que la base et le journal :
+
+1. **Préparation** : lancée rarement, transforme le fichier officiel en base.
+2. **Réponse** : une question entre, une réponse sourcée sort.
+3. **Évaluation** : rejoue les questions de test en passant par le même agent que l'utilisateur.
+
+```mermaid
+flowchart TB
+    source["data.gouv.fr : fichier ARIA officiel"]
+    modele["Modèle de langage"]
+    user["Utilisateur"]
+
+    subgraph prep["1. Préparation"]
+        ingestion["C1 Ingestion"]
+    end
+
+    subgraph rep["2. Réponse"]
+        interface["C10 Interface"]
+        agent["C5 Agent : la boucle"]
+        client["C6 Client du modèle"]
+        gardes["C7 Garde-fous"]
+        outils["C4 Outils"]
+        recherche["C3 Recherche"]
+    end
+
+    subgraph eval["3. Évaluation"]
+        evaluation["C9 Évaluation"]
+    end
+
+    base[("C2 Base SQLite")]
+    journal[("C8 Journal")]
+
+    source --> ingestion --> base
+    user --> interface --> agent
+    agent --> client --> modele
+    agent --> outils --> recherche --> base
+    agent --> gardes
+    agent --> journal
+    evaluation --> agent
+    evaluation --> journal
+```
+
+## 4. Composants
+
+| ID | Composant | Responsabilité | Ne fait pas |
+|---|---|---|---|
+| C1 | Ingestion | télécharge, calcule l'empreinte, contrôle, charge | corriger une donnée en silence |
+| C2 | Base SQLite | stocke les fiches, l'index plein texte et la provenance | connaître l'agent |
+| C3 | Recherche | seul endroit qui contient du SQL | parler au modèle |
+| C4 | Outils | trois fonctions aux paramètres contrôlés | exécuter du SQL reçu du modèle |
+| C5 | Agent | la boucle : modèle, outil, résultat, puis encore | connaître le fournisseur du modèle |
+| C6 | Client du modèle | traduit vers l'API choisie, compte tokens et coût | décider quoi que ce soit |
+| C7 | Garde-fous | vérifie les citations, applique les limites | réécrire la réponse |
+| C8 | Journal | une ligne par question, avec toutes les versions | être modifié après coup |
+| C9 | Évaluation | rejoue les questions, note, produit le rapport | appeler une copie de l'agent |
+| C10 | Interface | ligne de commande, puis page web | contenir de la logique |
+
+**Règle de dépendance :** les flèches vont de l'extérieur vers le cœur. C5 ne connaît que deux interfaces, « un modèle » et « des
+outils ». On peut donc le tester avec un faux modèle, sans réseau et sans rien payer.
+
+## 5. Données
+
+Schéma **provisoire** : les colonnes du fichier officiel seront constatées à l'étape 1.
+
+```mermaid
+erDiagram
+    INGESTION ||--o{ ACCIDENT : charge
+    INGESTION ||--o{ REJET : ecarte
+    ACCIDENT ||--|| ACCIDENT_FTS : indexe
+    INGESTION {
+        int id PK
+        string url
+        string version_source
+        string sha256
+        string date_chargement
+        int lignes_lues
+        int lignes_chargees
+        int lignes_rejetees
+    }
+    ACCIDENT {
+        int numero_aria PK
+        int ingestion_id FK
+        int ligne_source
+        string titre
+        string date
+        string pays
+        string type_accident
+        string matieres
+        string contenu
+    }
+    REJET {
+        int ligne_source PK
+        int ingestion_id FK
+        string raison
+        string texte_brut
+    }
+    ACCIDENT_FTS {
+        string titre
+        string matieres
+        string contenu
+    }
+```
+
+- **Aucune perte silencieuse :** lignes lues = chargées + rejetées, sinon l'ingestion échoue.
+- **Retour à la source :** chaque fiche garde le numéro de sa ligne dans le fichier d'origine.
+- **Fichier brut jamais modifié.** Une nouvelle version d'ARIA donne une nouvelle base, on ne met pas l'ancienne à jour.
+
+## 6. Contrats des outils
+
+| Outil | Entrée | Sortie | Limites |
+|---|---|---|---|
+| `chercher_accidents` | description, et au choix : années, pays, nombre de résultats | numéro, titre, date, lieu, extrait | 10 résultats au plus, extraits courts |
+| `lire_fiche` | numéro ARIA | fiche complète, ou « introuvable » | texte très long coupé, avec la mention « coupé » |
+| `compter` | filtres, et regroupement choisi dans une liste fermée | total et détail par groupe | aucune colonne hors liste |
+
+Une erreur d'outil revient au modèle sous forme de message clair, pour qu'il puisse corriger sa demande. Elle n'arrête pas l'agent.
+
+## 7. Zoom : la boucle de l'agent
+
+```mermaid
+sequenceDiagram
+    actor U as Utilisateur
+    participant A as Agent
+    participant M as Modèle
+    participant O as Outils
+    participant G as Garde-fous
+    participant J as Journal
+    U->>A: question
+    loop jusqu'à la réponse, 8 tours au plus
+        A->>M: question, historique et outils
+        M-->>A: appel d'outil ou réponse
+        opt appel d'outil
+            A->>O: paramètres contrôlés
+            O-->>A: résultat
+            A->>J: appel, durée, résultat
+        end
+    end
+    A->>G: réponse et numéros consultés
+    alt citations valides
+        G-->>A: accepté
+    else citation inconnue
+        G-->>A: refusé, une seule correction demandée
+    end
+    A->>J: réponse, versions, tokens, coût
+    A-->>U: réponse sourcée ou refus
+```
+
+Le contrôle des citations tient en une règle : **numéros cités ⊆ numéros renvoyés par les outils pendant cette question**. Un
+numéro réel mais jamais consulté est donc refusé aussi, car le modèle l'aurait cité de mémoire.
+
+**Ce que ce contrôle ne garantit pas :** que la fiche citée dise bien ce que la réponse affirme. C'est l'examen de l'étape 6 qui le mesure.
+
+L'historique ne fait que s'allonger : une correction s'ajoute à la suite, on ne réécrit jamais un message passé.
+
+## 8. Ce qui peut casser
+
+| Panne | Détection | Réaction |
+|---|---|---|
+| Fichier source changé ou abîmé | empreinte SHA-256 différente | l'ingestion s'arrête |
+| Ligne CSV mal formée | nombre de colonnes | rangée dans REJET avec sa raison |
+| Caractères spéciaux dans la recherche | test dédié | la requête est neutralisée avant l'index |
+| Aucun résultat | liste vide | l'agent reformule, puis refuse |
+| L'agent tourne en rond | 8 tours ou plafond de coût atteint | arrêt et message honnête |
+| Modèle indisponible ou trop lent | erreur ou délai dépassé | nouvel essai limité, puis échec enregistré à part |
+| Numéro ARIA inventé | garde-fou C7 | une correction, puis réponse bloquée |
+| Consigne cachée dans une fiche | test avec une fiche piégée | le texte des fiches est présenté comme une donnée, et les outils ne savent que lire |
+
+Pendant l'évaluation, une panne technique n'est **jamais** comptée comme une mauvaise réponse : elle est rangée à part et rejouée.
+
+## 9. Traçabilité d'une réponse
+
+Chaque ligne du journal contient : identifiant, heure, question, **version de la base et empreinte du fichier source**, commit
+du code, version de la consigne, modèle, liste des appels d'outils, réponse, numéros cités, verdict des garde-fous, tokens, coût et durée.
+
+On peut donc remonter le fil : réponse → numéro ARIA → fiche → ligne du fichier officiel → page data.gouv.fr.
+
+## 10. Et avec 1 000 utilisateurs ?
+
+Rien de ce tableau n'est construit dans la version 1. On ne change que si le signal apparaît.
+
+| Signal mesuré | Changement |
+|---|---|
+| Plusieurs personnes à la fois | API sans état, SQLite toujours en lecture seule |
+| Recherche au-dessus de 200 ms ou écritures fréquentes | PostgreSQL ou un moteur de recherche dédié |
+| Synonymes manqués (« entrepôt » et « dépôt ») | recherche par le sens en plus du plein texte, fusion des deux listes |
+| Questions répétées | cache des réponses, vidé à chaque nouvelle version d'ARIA |
+| Limite d'appels du fournisseur atteinte | file d'attente et quota par utilisateur |
+
+Le goulot d'étranglement probable est **le modèle, pas la base** : plusieurs appels de quelques secondes par question, contre
+quelques millisecondes de recherche. [supposé, à mesurer aux étapes 3 et 5]
+
+## 11. Rangement du code
+
+```text
+agent-aria/
+  docs/            documents numérotés, registre, décisions
+  scripts/         téléchargement, contrôle de la traçabilité
+  src/agent_aria/  ingestion, recherche, outils, agent, garde_fous, journal, evaluation, interface
+  tests/           un fichier par composant
+  evaluation/      15 questions de réglage, 30 questions d'examen, rapports
+  data/            fichier brut et base (jamais dans Git)
+```

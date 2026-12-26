@@ -1,0 +1,11 @@
+# Données ARIA : usage non commercial, à télécharger avec le script
+data/
+
+# Secrets et environnement
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Journaux bruts de l'agent
+journaux/

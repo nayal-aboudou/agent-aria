@@ -1,0 +1,26 @@
+# Matrice de traçabilité
+
+`DOC-04` · Version 1.0 · État : validé · 26/12/2026
+
+Elle répond à deux questions : « pourquoi ce morceau existe-t-il ? » et « comment sait-on que cette exigence est tenue ? ».
+État possible : à faire, écrit, réussi, échoué.
+
+| Exigence | Composants | Décisions | Preuve attendue | Étape | État |
+|---|---|---|---|---|---|
+| EF-01 | C3, C4 | ADR-0002, ADR-0004 | T-01 : la bonne fiche est dans les 10 premiers résultats | 3 | à faire |
+| EF-02 | C3, C4 | ADR-0004 | T-02 : fiche connue lue, fiche absente signalée | 4 | à faire |
+| EF-03 | C3, C4 | ADR-0002, ADR-0004 | T-03 : comptages égaux à ceux d'un calcul indépendant | 4 | à faire |
+| EF-04 | C5, C7 | ADR-0005 | T-04 : réponse sans numéro refusée quand un accident est utilisé | 5 | à faire |
+| EF-05 | C5, C7 | ADR-0005 | T-05 : questions sans réponse refusées | 6 | à faire |
+| EF-06 | C5, C6 | ADR-0003, ADR-0006 | T-06 : outils attendus appelés selon le type de question | 5 | à faire |
+| EF-07 | C1, C2 | ADR-0001 | T-07 : deux exécutions donnent la même base | 1 | à faire |
+| EF-08 | C9 | ADR-0006 | T-08 : rapport produit, pannes comptées à part | 6 | à faire |
+| EF-09 | C10 | à décider à l'étape 7 | T-09 : question posée depuis la page | 7 | à faire |
+| ENF-01 | C7 | ADR-0005 | T-10 : numéro inventé et numéro non consulté bloqués | 5 | à faire |
+| ENF-02 | C2, C8 | ADR-0003 | T-11 : toute ligne du journal contient les quatre versions | 5 | à faire |
+| ENF-03 | C1, C10 | ADR-0001, ADR-0002 | T-12 : installation dans un dossier vide avec le README seul | 7 | à faire |
+| ENF-04 | C3 | ADR-0002 | T-13 : durée mesurée sur les questions de réglage | 3 | à faire |
+| ENF-05 | C6, C7 | ADR-0003, ADR-0006 | T-14 : arrêt au plafond avec un faux modèle | 5 | à faire |
+| ENF-06 | C2, C4 | ADR-0002, ADR-0004 | T-15 : écriture refusée, requête piégée neutralisée, fiche piégée sans effet | 4 et 5 | à faire |
+| ENF-07 | C1 | ADR-0001 | T-16 : aucune donnée suivie par Git, BARPI cité dans le README | 7 | à faire |
+| ENF-08 | C6 | ADR-0003, ADR-0006 | T-17 : les tests de la boucle passent avec un faux modèle | 5 | à faire |
