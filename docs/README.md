@@ -8,8 +8,8 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.0 | validé | 26/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.0 | validé | 26/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.1 | validé | 26/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.1 | validé | 26/12/2026 |
 
 ## Décisions
 
@@ -41,3 +41,5 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 26/12/2026 | ADR-0001 à ADR-0006 | | Première rédaction |
 | 26/12/2026 | DOC-02, DOC-03, DOC-04 | 1.0 | Architecture acceptée par Nayal, fin de l'étape 0 bis |
 | 26/12/2026 | ADR-0001 à ADR-0005 | | Validées. ADR-0006 reste ouverte |
+| 26/12/2026 | DOC-03 | 1.1 | Dossier `sources/` ajouté au rangement du code |
+| 26/12/2026 | DOC-04 | 1.1 | T-18 ajouté pour EF-07 |

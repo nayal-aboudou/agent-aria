@@ -1,0 +1,13 @@
+{
+  "titre": "Base ARIA dans son intégralité au 21/10/2026",
+  "editeur": "BARPI (Bureau d'Analyse des Risques et Pollutions Industriels)",
+  "page": "https://www.data.gouv.fr/datasets/mise-a-disposition-de-lintegralite-de-la-base-aria-analyse-recherche-et-information-sur-les-accidents-du-barpi",
+  "url": "https://static.data.gouv.fr/resources/mise-a-disposition-de-lintegralite-de-la-base-aria-analyse-recherche-et-information-sur-les-accidents-du-barpi/20261021-122404/accidents-tous-req10905.csv",
+  "fichier_local": "accidents-tous-req10905.csv",
+  "taille_octets": 86892177,
+  "sha1": "d260a19683d76ba5c8e9d5232b8139c02fc73a8b",
+  "origine_sha1": "publié par l'API de data.gouv.fr, relevé le 26/12/2026",
+  "sha256": "7c1e62869aa5f97f4441abf1904e8575d1150248365002a1dc8972e18903620b",
+  "origine_sha256": "calculé le 26/12/2026 sur le fichier dont le SHA-1 est conforme",
+  "reutilisation": "usage non commercial, source BARPI à citer"
+}

@@ -1,9 +1,9 @@
 # Matrice de traçabilité
 
-`DOC-04` · Version 1.0 · État : validé · 26/12/2026
+`DOC-04` · Version 1.1 · État : validé · 26/12/2026
 
 Elle répond à deux questions : « pourquoi ce morceau existe-t-il ? » et « comment sait-on que cette exigence est tenue ? ».
-État possible : à faire, écrit, réussi, échoué.
+État possible : à faire, en cours, réussi, échoué.
 
 | Exigence | Composants | Décisions | Preuve attendue | Étape | État |
 |---|---|---|---|---|---|
@@ -13,7 +13,7 @@ Elle répond à deux questions : « pourquoi ce morceau existe-t-il ? » et « c
 | EF-04 | C5, C7 | ADR-0005 | T-04 : réponse sans numéro refusée quand un accident est utilisé | 5 | à faire |
 | EF-05 | C5, C7 | ADR-0005 | T-05 : questions sans réponse refusées | 6 | à faire |
 | EF-06 | C5, C6 | ADR-0003, ADR-0006 | T-06 : outils attendus appelés selon le type de question | 5 | à faire |
-| EF-07 | C1, C2 | ADR-0001 | T-07 : deux exécutions donnent la même base | 1 | à faire |
+| EF-07 | C1, C2 | ADR-0001 | T-07 : deux exécutions donnent la même base (à faire) ; T-18 : téléchargement coupé ou modifié refusé (réussi) | 1 | en cours |
 | EF-08 | C9 | ADR-0006 | T-08 : rapport produit, pannes comptées à part | 6 | à faire |
 | EF-09 | C10 | à décider à l'étape 7 | T-09 : question posée depuis la page | 7 | à faire |
 | ENF-01 | C7 | ADR-0005 | T-10 : numéro inventé et numéro non consulté bloqués | 5 | à faire |

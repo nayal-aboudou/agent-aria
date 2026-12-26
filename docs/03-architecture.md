@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.0 · État : validé · 26/12/2026
+`DOC-03` · Version 1.1 · État : validé · 26/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -229,8 +229,9 @@ quelques millisecondes de recherche. [supposé, à mesurer aux étapes 3 et 5]
 ```text
 agent-aria/
   docs/            documents numérotés, registre, décisions
-  scripts/         téléchargement, contrôle de la traçabilité
-  src/agent_aria/  ingestion, recherche, outils, agent, garde_fous, journal, evaluation, interface
+  scripts/         contrôle de la traçabilité
+  sources/         fiche du fichier officiel attendu : adresse, taille, empreinte
+  src/agent_aria/  téléchargement, ingestion, recherche, outils, agent, garde_fous, journal, evaluation, interface
   tests/           un fichier par composant
   evaluation/      15 questions de réglage, 30 questions d'examen, rapports
   data/            fichier brut et base (jamais dans Git)
