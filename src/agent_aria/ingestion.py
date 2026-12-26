@@ -53,6 +53,7 @@ CREATE TABLE accident (
     equipements TEXT, classes_danger TEXT, causes TEXT, perturbations TEXT, consequences TEXT, echelle TEXT, url TEXT,
     contenu TEXT NOT NULL
 ) STRICT;
+CREATE INDEX accident_pays_annee ON accident (pays, annee);
 CREATE TABLE libelle (
     champ TEXT NOT NULL, libelle TEXT NOT NULL, numero_aria INTEGER NOT NULL REFERENCES accident,
     PRIMARY KEY (champ, libelle, numero_aria)

@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.3 · État : validé · 26/12/2026
+`DOC-03` · Version 1.4 · État : validé · 26/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -142,6 +142,7 @@ erDiagram
 - **Aucune perte silencieuse :** lignes lues = chargées + rejetées, sinon l'ingestion échoue.
 - **Retour à la source :** chaque fiche garde le numéro de sa ligne dans le fichier d'origine.
 - **Une base, une ingestion :** la table INGESTION n'a qu'une ligne. La base ne contient pas l'heure, donc deux chargements donnent le même fichier.
+- **Index sur le pays et l'année** : sans lui, filtrer un pays rare dépasse 200 ms ([DOC-07](07-recherche.md)).
 - **LIBELLE sert à compter :** une ligne par événement, type, cause ou conséquence, en français seulement.
 - **Fichier brut jamais modifié.** Une nouvelle version d'ARIA donne une nouvelle base, on ne met pas l'ancienne à jour.
 

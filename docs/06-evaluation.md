@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-`DOC-06` · Version 1.0 · État : validé · 26/12/2026
+`DOC-06` · Version 1.1 · État : ajout à valider · 26/12/2026
 
 Les questions et les réponses attendues sont dans [questions.md](../evaluation/questions.md).
 
@@ -10,6 +10,9 @@ Les questions et les réponses attendues sont dans [questions.md](../evaluation/
 - **Examen, 30 questions.** Passé une seule fois, à l'étape 6. On publie le résultat tel quel.
 
 Si on réglait l'agent sur l'examen, la note mesurerait notre patience, pas la qualité de l'agent.
+
+**Un troisième lot, pour la recherche seule :** 24 descriptions écrites avec d'autres mots que la fiche visée. Elles servent au réglage. Aucune
+n'utilise une fiche des 45 questions. Résultats dans [DOC-07](07-recherche.md).
 
 ## 2. Comment les questions ont été choisies
 

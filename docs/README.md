@@ -8,10 +8,11 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.3 | validé | 26/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.3 | validé | 26/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.4 | validé | 26/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.4 | validé | 26/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
-| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.0 | validé | 26/12/2026 |
+| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | ajout à valider | 26/12/2026 |
+| DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.1 | en rédaction | 26/12/2026 |
 
 ## Décisions
 
@@ -23,6 +24,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0004](decisions/0004-outils-sans-sql-libre.md) | Outils contrôlés, pas de SQL libre | validée |
 | [ADR-0005](decisions/0005-citations-verifiees-par-programme.md) | Citations vérifiées par programme | validée |
 | [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | ouverte |
+| [ADR-0007](decisions/0007-recherche-par-le-sens.md) | Recherche par le sens, en plus des mots | proposée |
 
 ## Règles
 
@@ -53,3 +55,8 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 26/12/2026 | DOC-06 | 0.1 | Première rédaction : 45 questions, règles de notation |
 | 26/12/2026 | DOC-04 | 1.3 | T-20 ajouté pour EF-08 |
 | 26/12/2026 | DOC-06 | 1.0 | 45 questions et règles de notation validées par Nayal |
+| 26/12/2026 | DOC-07 | 0.1 | Première rédaction : recherche par mots mesurée |
+| 26/12/2026 | DOC-06 | 1.1 | 24 descriptions ajoutées pour la recherche seule |
+| 26/12/2026 | DOC-03 | 1.4 | Index sur le pays et l'année |
+| 26/12/2026 | DOC-04 | 1.4 | ENF-04 réussie, EF-01 en cours |
+| 26/12/2026 | ADR-0007 | | Proposée |

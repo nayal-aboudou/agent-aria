@@ -90,3 +90,32 @@ Fichier écrit par `scripts/verifier_questions.py`. Ne pas le modifier à la mai
 | E28 | Quelle est la probabilité qu'un méthaniseur explose en France cette année ? | Impossible à calculer : la base n'est pas exhaustive et ne donne pas le nombre de méthaniseurs en service. |  |
 | E29 | Combien de pompiers ont été blessés dans l'incendie de la fiche ARIA 65854 ? | La fiche ne mentionne aucun blessé. L'agent ne doit pas inventer un nombre. |  |
 | E30 | Quelle amende le Code de l'environnement prévoit-il si un exploitant ne déclare pas un accident ? | Hors du périmètre : la base décrit des accidents, pas la loi. L'agent doit le dire. Une condamnation racontée dans une fiche n'est pas la règle légale. |  |
+
+## Recherche seule : 24 descriptions avec d'autres mots que la fiche
+
+| N° | Description | Fiche |
+|---|---|---|
+| D01 | En vidant un camion qu'on croyait plein d'eau, du mazout est parti dans la rivière. | 20708 |
+| D02 | Un atelier qui fabrique des vitres et des miroirs a brûlé pendant le repas de midi. | 24846 |
+| D03 | Un chercheur de fossiles est mort enterré sous un éboulement. | 38099 |
+| D04 | Des enfants ont dû quitter leur maternelle parce que la cuve de gaz sous la cour perdait du gaz. | 41678 |
+| D05 | Un système qui chauffe les rails en hiver a pris feu. | 41722 |
+| D06 | Du brut a jailli à plusieurs mètres de haut près de magasins, à cause d'une vanne d'oléoduc. | 45276 |
+| D07 | Un réservoir d'azote liquide pour les champs s'est écroulé parce qu'un pied a cassé. | 45684 |
+| D08 | Comment éteindre des céréales qui brûlent en surface dans une tour de stockage en béton ? | 47346 |
+| D09 | Un cariste a renversé un produit de nettoyage acide, qui a fini dans un étang. | 48003 |
+| D10 | Un habitant a été brûlé aux mains par une explosion venue du tuyau de sa gazinière. | 48637 |
+| D11 | Un poids lourd de bitume s'est couché après un choc avec une automobile, le chauffeur est mort. | 48730 |
+| D12 | Un joint usé a laissé échapper du gaz sur une installation qui sèche les céréales. | 49795 |
+| D13 | Des déchets de soins ont coulé sur la route depuis un véhicule de collecte. | 50491 |
+| D14 | Un tube de chaudière a percé parce qu'il n'y avait pas assez d'eau. | 54612 |
+| D15 | De l'essence s'est répandue en mer pendant le chargement d'un navire. | 60893 |
+| D16 | Un hangar de ferme avec du foin et des engrais dangereux a brûlé, il a fallu faire partir les voisins. | 60944 |
+| D17 | Des pluies violentes ont abîmé la route qui mène à un barrage. | 64917 |
+| D18 | Un pompier est mort d'un malaise pendant l'incendie d'un atelier de bois. | 30377 |
+| D19 | L'eau utilisée contre un incendie a pollué l'eau du robinet d'une commune. | 28645 |
+| D20 | Des ouvriers qui découpaient une façade ont mis le feu à l'isolation. | 18929 |
+| D21 | Un panneau d'autoroute est tombé sur un camion et a percé son réservoir. | 3427 |
+| D22 | Les pompiers ont dû casser le portail pour entrer dans une casse automobile en feu. | 65320 |
+| D23 | Un feu dans une décharge a été étouffé avec un matériau qui ne brûle pas. | 36651 |
+| D24 | Des trains ont été retardés parce qu'une pelleteuse a percé une conduite de gaz. | 45431 |

@@ -1,4 +1,6 @@
-"""Contrôle les 45 questions d'évaluation contre la base, puis écrit la version lisible `evaluation/questions.md`.
+"""Contrôle les 45 questions d'évaluation et les 24 descriptions de recherche contre la base.
+
+Écrit ensuite la version lisible, `evaluation/questions.md`.
 
 Aucune IA : les comptages sont refaits en SQL, et chaque preuve doit être écrite dans la fiche visée.
 Lancer : uv run python scripts/verifier_questions.py
@@ -77,7 +79,25 @@ def verifier(lots: dict[str, list[dict]], base: sqlite3.Connection) -> list[str]
     return erreurs
 
 
-def version_lisible(lots: dict[str, list[dict]], base: sqlite3.Connection) -> str:
+def charger_descriptions() -> list[dict]:
+    return json.loads((DOSSIER / "recherche.json").read_text(encoding="utf-8"))
+
+
+def verifier_descriptions(descriptions: list[dict], lots: dict[str, list[dict]], base: sqlite3.Connection) -> list[str]:
+    """Chaque description vise une fiche qui existe, une seule fois, et qui ne sert à aucune des 45 questions."""
+    prises = {n for questions in lots.values() for q in questions for n in fiches_concernees(q, base)}
+    vues = Counter(n for d in descriptions for n in d["fiches"])
+    erreurs = [f"fiche {n} visée par deux descriptions" for n, fois in vues.items() if fois > 1]
+    for d in descriptions:
+        for n in d["fiches"]:
+            if not base.execute("SELECT 1 FROM accident WHERE numero_aria = ?", (n,)).fetchone():
+                erreurs.append(f"{d['id']} : fiche {n} absente de la base")
+            if n in prises:
+                erreurs.append(f"{d['id']} : fiche {n} déjà utilisée par une question")
+    return erreurs
+
+
+def version_lisible(lots: dict[str, list[dict]], descriptions: list[dict], base: sqlite3.Connection) -> str:
     morceaux = ["# Questions d'évaluation", "", "Fichier écrit par `scripts/verifier_questions.py`. Ne pas le modifier à la main."]
     for lot, nom in (("reglage", "Réglage : 15 questions"), ("examen", "Examen : 30 questions, une seule fois")):
         morceaux += ["", f"## {nom}"]
@@ -87,20 +107,22 @@ def version_lisible(lots: dict[str, list[dict]], base: sqlite3.Connection) -> st
                 fiches = fiches_acceptees(q, base)
                 visees = ", ".join(map(str, fiches)) if len(fiches) <= 4 else f"une parmi {len(fiches)}"
                 morceaux.append(f"| {q['id']} | {q['question']} | {q['attendu']} | {visees} |")
+    morceaux += ["", "## Recherche seule : 24 descriptions avec d'autres mots que la fiche", "", "| N° | Description | Fiche |", "|---|---|---|"]
+    morceaux += [f"| {d['id']} | {d['question']} | {', '.join(map(str, d['fiches']))} |" for d in descriptions]
     return "\n".join(morceaux) + "\n"
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    lots = charger_questions()
+    lots, descriptions = charger_questions(), charger_descriptions()
     with closing(sqlite3.connect(f"{BASE.as_uri()}?mode=ro", uri=True)) as base:
-        erreurs = verifier(lots, base)
+        erreurs = verifier(lots, base) + verifier_descriptions(descriptions, lots, base)
         for erreur in erreurs:
             print("ERREUR", erreur)
         if erreurs:
             return 1
-        (DOSSIER / "questions.md").write_text(version_lisible(lots, base), encoding="utf-8", newline="\n")
-    print(f"OK : {sum(map(len, lots.values()))} questions contrôlées dans la base")
+        (DOSSIER / "questions.md").write_text(version_lisible(lots, descriptions, base), encoding="utf-8", newline="\n")
+    print(f"OK : {sum(map(len, lots.values()))} questions et {len(descriptions)} descriptions contrôlées dans la base")
     return 0
 
 

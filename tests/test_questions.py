@@ -5,7 +5,7 @@ import sqlite3
 from contextlib import closing
 
 import pytest
-from verifier_questions import charger_questions, fiches_acceptees, verifier
+from verifier_questions import charger_descriptions, charger_questions, fiches_acceptees, verifier, verifier_descriptions
 
 from agent_aria.ingestion import BASE
 
@@ -54,3 +54,14 @@ def test_une_fiche_du_reglage_ne_revient_pas_dans_l_examen(base):
     numero = fiches_acceptees(question(lots, "reglage", "trouver", "fiches"), base)[0]
     question(lots, "examen", "rien").update(attendu=f"Voir la fiche ARIA {numero}.")
     assert f"fiche {numero} utilisée dans les deux lots" in verifier(lots, base)
+
+
+def test_les_descriptions_de_recherche_sont_justes(base):
+    assert verifier_descriptions(charger_descriptions(), charger_questions(), base) == []
+
+
+@pytest.mark.parametrize("numero, message", [(70123, "absente de la base"), (15598, "déjà utilisée"), (24846, "deux descriptions")])
+def test_une_mauvaise_description_est_attrapee(base, numero, message):
+    descriptions = copy.deepcopy(charger_descriptions())
+    descriptions[0]["fiches"] = [numero]
+    assert any(message in erreur for erreur in verifier_descriptions(descriptions, charger_questions(), base))
