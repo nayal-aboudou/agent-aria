@@ -8,7 +8,7 @@ Un agent qui retrouve les leçons des accidents industriels passés, et cite ses
 |---|---|
 | Cadrage, architecture, décisions | fait |
 | Données : téléchargement contrôlé et base SQLite | fait |
-| Questions de test : 15 de réglage, 30 d'examen | à faire |
+| Questions de test : 15 de réglage, 30 d'examen | fait |
 | Recherche, outils, agent, examen, démonstration | à faire |
 
 ## Lancer
@@ -20,6 +20,7 @@ uv sync
 uv run python -m agent_aria.telechargement   # 86,9 Mo depuis data.gouv.fr
 uv run python -m agent_aria.ingestion        # construit data/aria.sqlite, environ 30 secondes
 uv run pytest
+uv run python scripts/verifier_questions.py   # contrôle les 45 questions dans la base
 ```
 
 ## Données

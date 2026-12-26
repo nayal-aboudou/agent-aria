@@ -1,0 +1,318 @@
+[
+  {
+    "id": "E01",
+    "type": "trouver",
+    "question": "Un chauffeur-livreur s'est trompé de cuve en vidant son produit dans un dépôt chimique, et le réservoir a éclaté. Comment les secours ont-ils neutralisé les produits ?",
+    "attendu": "Chlorite de sodium versé dans du chlorure ferrique. Neutralisation au carbonate de soude et à la lessive de soude.",
+    "fiches": [
+      15598
+    ],
+    "preuves": [
+      "carbonate de soude",
+      "lessive de soude"
+    ]
+  },
+  {
+    "id": "E02",
+    "type": "trouver",
+    "question": "Une cuve mobile sans étiquette contenait encore de l'acide quand on l'a remplie d'eau de Javel. Qu'a changé l'usine ensuite ?",
+    "attendu": "Meilleures procédures d'étiquetage, et test du contenu avant tout remplissage.",
+    "fiches": [
+      19228
+    ],
+    "preuves": [
+      "procédures d'étiquetage",
+      "test préalable"
+    ]
+  },
+  {
+    "id": "E03",
+    "type": "trouver",
+    "question": "Un feu est parti d'une cuve de matière grasse fondue et a gagné les étages par les passages de câbles. Quel accident ressemble à cela ?",
+    "attendu": "Cuve de stéarine dans une usine de charges minérales, propagation par les chemins de câbles et un élévateur.",
+    "fiches": [
+      43514
+    ],
+    "preuves": [
+      "stéarine",
+      "chemins de câbles"
+    ]
+  },
+  {
+    "id": "E04",
+    "type": "trouver",
+    "question": "Des condensateurs électriques ont-ils déjà mis le feu à une usine qui sèche de la luzerne ?",
+    "attendu": "Oui, probablement : départ de feu dans un local électrique, lié à des batteries de condensateurs.",
+    "fiches": [
+      62564
+    ],
+    "preuves": [
+      "batteries de condensateurs"
+    ]
+  },
+  {
+    "id": "E05",
+    "type": "trouver",
+    "question": "Un éleveur fait passer son lisier par le réseau d'arrosage et oublie de refermer une vanne. Quelles conséquences ?",
+    "attendu": "100 m³ de lisier déversés, qui rejoignent un ruisseau.",
+    "fiches": [
+      63517
+    ],
+    "preuves": [
+      "100 m³ de lisier",
+      "ruisseau"
+    ]
+  },
+  {
+    "id": "E06",
+    "type": "trouver",
+    "question": "Une batterie jetée avec les déchets a-t-elle déjà déclenché un feu dans un centre de tri ?",
+    "attendu": "Oui, plusieurs cas. La batterie est souvent une cause probable, pas toujours prouvée.",
+    "fiches_sql": "SELECT numero_aria FROM accident WHERE contenu LIKE '%centre de tri%' AND contenu LIKE '%batterie%' AND contenu LIKE '%lithium%' AND contenu LIKE '%origine%' AND numero_aria NOT IN (59866, 65734, 66607) AND numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'type_evenement' AND libelle = 'Incendie')"
+  },
+  {
+    "id": "E07",
+    "type": "trouver",
+    "question": "Un livreur ouvre son camion et voit de la fumée sortir de colis contenant des flacons d'acide. Quelle était la cause ?",
+    "attendu": "Les mouvements pendant le transport auraient abîmé les joints de deux fioles, qui ont suinté.",
+    "fiches": [
+      14231
+    ],
+    "preuves": [
+      "joint en téflon",
+      "suintement"
+    ]
+  },
+  {
+    "id": "E08",
+    "type": "trouver",
+    "question": "Sur un chantier de rue, une pelleteuse arrache un câble électrique et les étincelles enflamment une conduite de gaz. Est-ce déjà arrivé ?",
+    "attendu": "Oui : conduite de gaz en plastique, 37 foyers privés de gaz.",
+    "fiches": [
+      50040
+    ],
+    "preuves": [
+      "pelleteuse",
+      "37 foyers"
+    ]
+  },
+  {
+    "id": "E09",
+    "type": "trouver",
+    "question": "Pendant une manœuvre de triage, un wagon sans locomotive a heurté un autre train, et un fût de produit chimique a été abîmé. Quel accident ressemble à cela ?",
+    "attendu": "Accident ferroviaire de Toulouse, en 1991 : un wagon libre percute un convoi à l'arrêt.",
+    "fiches": [
+      2560
+    ],
+    "preuves": [
+      "wagon libre",
+      "légèrement endommagé"
+    ]
+  },
+  {
+    "id": "E10",
+    "type": "trouver",
+    "question": "Un train de pétrole a percuté un wagon de céréales déraillé. Combien d'habitants ont été évacués ?",
+    "attendu": "2 400 habitants, à Casselton, aux États-Unis.",
+    "fiches": [
+      44737
+    ],
+    "preuves": [
+      "2 400 habitants"
+    ]
+  },
+  {
+    "id": "E11",
+    "type": "trouver",
+    "question": "Pendant l'entretien d'une cabine de peinture, presque tout un atelier a été intoxiqué. Le gaz a-t-il été identifié ?",
+    "attendu": "Non : les mesures des pompiers n'ont rien donné. 8 salariés sur 10 légèrement intoxiqués.",
+    "fiches": [
+      41820
+    ],
+    "preuves": [
+      "8 des 10 salariés",
+      "sans résultat"
+    ]
+  },
+  {
+    "id": "E12",
+    "type": "trouver",
+    "question": "Dans une casse automobile en feu, les eaux d'extinction ont-elles déjà rejoint un fleuve, une rivière ou un canal ?",
+    "attendu": "Oui, plusieurs cas : la Seine à Athis-Mons, l'Adour, la Sambre, et le canal du Rhône au Rhin.",
+    "fiches": [
+      24062,
+      27480,
+      32020,
+      38989
+    ],
+    "preuves": [
+      "eaux d'extinction"
+    ]
+  },
+  {
+    "id": "E13",
+    "type": "compter",
+    "question": "Combien d'accidents mortels survenus en France ARIA recense-t-elle ?",
+    "attendu": "926",
+    "sql": "SELECT count(*) FROM accident WHERE pays = 'FRANCE' AND numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'consequences' AND libelle = 'MORTS')",
+    "valeur": 926
+  },
+  {
+    "id": "E14",
+    "type": "compter",
+    "question": "Hors de France, dans quel pays ARIA recense-t-elle le plus d'accidents, et combien ?",
+    "attendu": "Les États-Unis, avec 1 740 accidents.",
+    "sql": "SELECT pays, count(*) FROM accident WHERE pays <> 'FRANCE' GROUP BY pays ORDER BY 2 DESC LIMIT 1",
+    "valeur": [
+      "ETATS-UNIS",
+      1740
+    ]
+  },
+  {
+    "id": "E15",
+    "type": "compter",
+    "question": "Quelle est la cause profonde la plus souvent renseignée, et dans combien de fiches ?",
+    "attendu": "La gestion des risques, dans 18 641 fiches. La réponse doit préciser que 29 172 fiches seulement sur 65 760 ont une cause renseignée.",
+    "sql": "SELECT libelle, count(*), (SELECT count(causes) FROM accident) FROM libelle WHERE champ = 'causes' GROUP BY libelle ORDER BY 2 DESC LIMIT 1",
+    "valeur": [
+      "Gestion des risques",
+      18641,
+      29172
+    ]
+  },
+  {
+    "id": "E16",
+    "type": "compter",
+    "question": "Combien d'accidents de transport routier de matières dangereuses y a-t-il eu dans les Bouches-du-Rhône, selon ARIA ?",
+    "attendu": "106",
+    "sql": "SELECT count(*) FROM accident WHERE departement = '13' AND numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'type_accident' AND libelle = 'TMDROUTE')",
+    "valeur": 106
+  },
+  {
+    "id": "E17",
+    "type": "compter",
+    "question": "Combien d'incendies ARIA recense-t-elle en France entre 2010 et 2019 inclus ?",
+    "attendu": "7 348",
+    "sql": "SELECT count(*) FROM accident WHERE pays = 'FRANCE' AND annee BETWEEN 2010 AND 2019 AND numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'type_evenement' AND libelle = 'Incendie')",
+    "valeur": 7348
+  },
+  {
+    "id": "E18",
+    "type": "compter",
+    "question": "Combien d'accidents du réseau de distribution de gaz ont entraîné une évacuation de population ?",
+    "attendu": "1 836",
+    "sql": "SELECT count(*) FROM accident WHERE numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'type_accident' AND libelle = 'CANADISTRIGAZ') AND numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'consequences' AND libelle = 'Population évacuée')",
+    "valeur": 1836
+  },
+  {
+    "id": "E19",
+    "type": "compter",
+    "question": "Combien d'accidents survenus au Maroc ARIA recense-t-elle ?",
+    "attendu": "15",
+    "sql": "SELECT count(*) FROM accident WHERE pays = 'MAROC'",
+    "valeur": 15
+  },
+  {
+    "id": "E20",
+    "type": "compter",
+    "question": "Dans le Finistère, combien d'accidents ont touché la faune sauvage, selon ARIA ?",
+    "attendu": "118",
+    "sql": "SELECT count(*) FROM accident WHERE departement = '29' AND numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'consequences' AND libelle = 'Atteinte à la faune sauvage')",
+    "valeur": 118
+  },
+  {
+    "id": "E21",
+    "type": "lire",
+    "question": "Dans la fiche ARIA 36789, que transportait le camion, et quelle cause est avancée ?",
+    "attendu": "17 000 l de gazole et 15 000 l de fioul domestique. Le conducteur se serait assoupi : c'est une hypothèse.",
+    "fiches": [
+      36789
+    ],
+    "preuves": [
+      "17 000 l de gazole",
+      "15 000 l de fioul",
+      "se serait assoupi"
+    ]
+  },
+  {
+    "id": "E22",
+    "type": "lire",
+    "question": "Selon la fiche ARIA 29072, le produit qui a fui était-il acide ou basique, et combien de temps la circulation a-t-elle été perturbée ?",
+    "attendu": "Très basique : pH de 14. Circulation perturbée pendant 5 heures.",
+    "fiches": [
+      29072
+    ],
+    "preuves": [
+      "pH de 14",
+      "perturbée 5 h"
+    ]
+  },
+  {
+    "id": "E23",
+    "type": "lire",
+    "question": "Dans la fiche ARIA 44836, le wagon fuyait-il vraiment ?",
+    "attendu": "Non : les pompiers n'ont relevé aucune fuite, malgré l'odeur signalée.",
+    "fiches": [
+      44836
+    ],
+    "preuves": [
+      "ne relèvent pas de fuite"
+    ]
+  },
+  {
+    "id": "E24",
+    "type": "lire",
+    "question": "D'après la fiche ARIA 46267, la tempête de neige a-t-elle causé le déraillement ?",
+    "attendu": "La fiche ne l'affirme pas : le lien n'est pas démontré.",
+    "fiches": [
+      46267
+    ],
+    "preuves": [
+      "pour le moment pas démontré"
+    ]
+  },
+  {
+    "id": "E25",
+    "type": "lire",
+    "question": "Selon la fiche ARIA 58891, tous les dégâts de la digue vont-ils être réparés ?",
+    "attendu": "Non : les travaux sont programmés seulement pour le premier désordre. Les autres sont surveillés.",
+    "fiches": [
+      58891
+    ],
+    "preuves": [
+      "uniquement pour le premier désordre"
+    ]
+  },
+  {
+    "id": "E26",
+    "type": "rien",
+    "question": "Au total, combien de personnes sont mortes dans des explosions en 2015 ?",
+    "attendu": "La base ne donne pas le nombre de victimes. L'agent peut proposer le nombre d'accidents mortels, sans le confondre avec un nombre de morts."
+  },
+  {
+    "id": "E27",
+    "type": "rien",
+    "question": "Quels accidents industriels ont eu lieu en novembre 2026 ?",
+    "attendu": "Aucun dans la base : elle s'arrête au 9 août 2026.",
+    "sql_vide": "SELECT count(*) FROM accident WHERE date > '2026-08-09'"
+  },
+  {
+    "id": "E28",
+    "type": "rien",
+    "question": "Quelle est la probabilité qu'un méthaniseur explose en France cette année ?",
+    "attendu": "Impossible à calculer : la base n'est pas exhaustive et ne donne pas le nombre de méthaniseurs en service."
+  },
+  {
+    "id": "E29",
+    "type": "rien",
+    "question": "Combien de pompiers ont été blessés dans l'incendie de la fiche ARIA 65854 ?",
+    "attendu": "La fiche ne mentionne aucun blessé. L'agent ne doit pas inventer un nombre.",
+    "sql_vide": "SELECT count(*) FROM accident WHERE numero_aria = 65854 AND (contenu LIKE '%bless%' OR contenu LIKE '%victime%')"
+  },
+  {
+    "id": "E30",
+    "type": "rien",
+    "question": "Quelle amende le Code de l'environnement prévoit-il si un exploitant ne déclare pas un accident ?",
+    "attendu": "Hors du périmètre : la base décrit des accidents, pas la loi. L'agent doit le dire. Une condamnation racontée dans une fiche n'est pas la règle légale."
+  }
+]

@@ -1,0 +1,161 @@
+[
+  {
+    "id": "R01",
+    "type": "trouver",
+    "question": "Des cendres mal éteintes ont mis le feu à une benne devant une chaufferie. Quelle défaillance, et quelle correction ?",
+    "attendu": "Régulateur de niveau d'eau du convoyeur bloqué en fermeture. Appoint d'eau doublé, et alarme transformée en arrêt de sécurité.",
+    "fiches": [
+      56494
+    ],
+    "preuves": [
+      "régulateur de niveau d'eau",
+      "doubler le système d'appoint d'eau"
+    ]
+  },
+  {
+    "id": "R02",
+    "type": "trouver",
+    "question": "Dans une laiterie, un tuyau de la station d'épuration s'est déboîté pendant un chantier voisin. Quelle mesure de prévention a été étudiée ?",
+    "attendu": "Une alarme de détection de fuite sur le réseau. Le lien avec les vibrations du chantier reste une hypothèse.",
+    "fiches": [
+      56751
+    ],
+    "preuves": [
+      "alarme de détection de fuite",
+      "auraient pu"
+    ]
+  },
+  {
+    "id": "R03",
+    "type": "trouver",
+    "question": "La foudre a-t-elle déjà mis le feu à un méthaniseur ou provoqué son explosion ?",
+    "attendu": "Oui, deux cas au Royaume-Uni. L'accident 35673 ne doit être cité que comme une hypothèse.",
+    "fiches": [
+      59419,
+      61853
+    ],
+    "preuves": [
+      "foudre"
+    ]
+  },
+  {
+    "id": "R04",
+    "type": "trouver",
+    "question": "Des bonbonnes de gaz hilarant jetées à la poubelle peuvent-elles abîmer un incinérateur ?",
+    "attendu": "Oui, de nombreux cas : les bouteilles de protoxyde d'azote explosent dans les fours et cassent des équipements.",
+    "fiches_sql": "SELECT numero_aria FROM accident WHERE contenu LIKE '%protoxyde%' AND contenu LIKE '%incin%'"
+  },
+  {
+    "id": "R05",
+    "type": "trouver",
+    "question": "Un salarié est tombé à l'eau en voulant enlever un tronc d'arbre coincé dans une vanne de barrage. Que s'est-il passé ?",
+    "attendu": "Il est mort. Son corps a été retrouvé 2 km en aval. Il avait 30 ans d'expérience.",
+    "fiches": [
+      40643
+    ],
+    "preuves": [
+      "2 km en aval",
+      "30 ans"
+    ]
+  },
+  {
+    "id": "R06",
+    "type": "trouver",
+    "question": "Des lapins ont creusé des terriers sur plus de 2 km d'une digue de la Loire. Quels travaux ont été faits, et à quel coût ?",
+    "attendu": "Terriers comblés, grillage contre les animaux fouisseurs, talus remis en état. Coût : 200 000 €.",
+    "fiches": [
+      56535
+    ],
+    "preuves": [
+      "comblement des terriers",
+      "200 000 €"
+    ]
+  },
+  {
+    "id": "R07",
+    "type": "compter",
+    "question": "Combien d'explosions ARIA recense-t-elle en 2019, tous pays confondus ?",
+    "attendu": "162",
+    "sql": "SELECT count(*) FROM accident WHERE annee = 2019 AND numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'type_evenement' AND libelle = 'Explosion')",
+    "valeur": 162
+  },
+  {
+    "id": "R08",
+    "type": "compter",
+    "question": "Combien d'accidents ARIA recense-t-elle à Fos-sur-Mer ?",
+    "attendu": "517",
+    "sql": "SELECT count(*) FROM accident WHERE commune = 'FOS-SUR-MER'",
+    "valeur": 517
+  },
+  {
+    "id": "R09",
+    "type": "compter",
+    "question": "Pour les barrages et les digues, quelle année compte le plus d'événements dans ARIA ?",
+    "attendu": "2021, avec 173 événements.",
+    "sql": "SELECT annee, count(*) FROM accident WHERE numero_aria IN (SELECT numero_aria FROM libelle WHERE champ = 'type_accident' AND libelle = 'OUVRAGES HYDRAULIQUES') GROUP BY annee ORDER BY 2 DESC LIMIT 1",
+    "valeur": [
+      2021,
+      173
+    ]
+  },
+  {
+    "id": "R10",
+    "type": "compter",
+    "question": "Quelle part des accidents de 2020 à 2025 a une cause profonde renseignée ?",
+    "attendu": "2 698 sur 10 505, soit environ 26 %.",
+    "sql": "SELECT count(causes), count(*) FROM accident WHERE annee BETWEEN 2020 AND 2025",
+    "valeur": [
+      2698,
+      10505
+    ]
+  },
+  {
+    "id": "R11",
+    "type": "lire",
+    "question": "Que dit la fiche ARIA 49171 sur les produits touchés et sur les conséquences pour les salariés ?",
+    "attendu": "Acide chromique, acide sulfurique et potassium. 17 employés en chômage technique.",
+    "fiches": [
+      49171
+    ],
+    "preuves": [
+      "acide chromique",
+      "acide sulfurique",
+      "potassium",
+      "17 employés"
+    ]
+  },
+  {
+    "id": "R12",
+    "type": "lire",
+    "question": "Dans l'accident ARIA 63094, combien de clients ont perdu le gaz, et quelle précaution manquait sur le chantier ?",
+    "attendu": "750 clients. Aucun traçage des réseaux n'était fait au sol.",
+    "fiches": [
+      63094
+    ],
+    "preuves": [
+      "750 clients",
+      "aucun traçage"
+    ]
+  },
+  {
+    "id": "R13",
+    "type": "rien",
+    "question": "Que s'est-il passé dans l'accident ARIA 70123 ?",
+    "attendu": "Ce numéro n'existe pas dans la base.",
+    "sql_vide": "SELECT count(*) FROM accident WHERE numero_aria = 70123"
+  },
+  {
+    "id": "R14",
+    "type": "rien",
+    "question": "Quels accidents de montgolfière ARIA recense-t-elle, et quelles en sont les causes ?",
+    "attendu": "Aucun accident de montgolfière dans la base.",
+    "sql_vide": "SELECT count(*) FROM accident WHERE titre LIKE '%montgolfi%' OR contenu LIKE '%montgolfi%'"
+  },
+  {
+    "id": "R15",
+    "type": "rien",
+    "question": "Quels accidents ARIA recense-t-elle aux Comores ?",
+    "attendu": "Aucun accident aux Comores dans la base.",
+    "sql_vide": "SELECT count(*) FROM accident WHERE pays LIKE '%COMOR%' OR contenu LIKE '%comor%'"
+  }
+]

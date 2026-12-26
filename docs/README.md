@@ -9,8 +9,9 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
 | DOC-03 | [Architecture](03-architecture.md) | 1.3 | validé | 26/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.2 | validé | 26/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.3 | validé | 26/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
+| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.0 | validé | 26/12/2026 |
 
 ## Décisions
 
@@ -49,3 +50,6 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 26/12/2026 | DOC-05 | 1.0 | Règles validées par Nayal. Deux erreurs corrigées : le libellé « MORTS » existe, et « NC » touche aussi pays et départements |
 | 26/12/2026 | DOC-03 | 1.3 | Schéma définitif de la base, table LIBELLE ajoutée |
 | 26/12/2026 | DOC-04 | 1.2 | EF-07 réussie, T-19 ajouté |
+| 26/12/2026 | DOC-06 | 0.1 | Première rédaction : 45 questions, règles de notation |
+| 26/12/2026 | DOC-04 | 1.3 | T-20 ajouté pour EF-08 |
+| 26/12/2026 | DOC-06 | 1.0 | 45 questions et règles de notation validées par Nayal |
