@@ -1,6 +1,6 @@
 # Mesure de la recherche
 
-`DOC-07` · Version 0.1 · État : en rédaction · 26/12/2026
+`DOC-07` · Version 0.2 · État : en rédaction · 26/12/2026
 
 Recherche par mots, sans IA. Pour refaire les mesures : `uv run python scripts/mesurer_recherche.py`.
 
@@ -55,4 +55,18 @@ Trois problèmes trouvés en mesurant :
 - Un vrai utilisateur mélange les deux cas. La vérité est sans doute entre 5 sur 24 et 6 sur 6. [supposé]
 - À l'étape 5, le modèle pourra reformuler la demande et chercher plusieurs fois. Cet effet n'est pas mesuré ici.
 
-La suite proposée est dans [ADR-0007](decisions/0007-recherche-par-le-sens.md).
+## 6. Essai d'une recherche par le sens
+
+Un petit modèle de langue compare le sens des textes au lieu des lettres. Critère fixé avant l'essai : au moins 12 sur 24.
+
+| Méthode | Autres mots : 10 premiers |
+|---|---|
+| Mots seuls | 5/24 |
+| Mots et sens fusionnés, dans un cas favorable | 7/24 |
+
+**Non gardée.** Détail, limites et suite dans [ADR-0007](decisions/0007-recherche-par-le-sens.md).
+
+Deux choses apprises :
+
+1. Une fiche entière dilue le sens. Découpée en morceaux courts, la bonne fiche passe de 9 à 12 sur 24 dans un échantillon de 724 fiches.
+2. Un petit échantillon flatte le score : les mots seuls font 17 sur 24 parmi 724 fiches, et 5 sur 24 parmi 65 760.
