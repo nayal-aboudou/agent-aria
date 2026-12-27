@@ -8,11 +8,11 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.7 | ajout à valider | 26/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.8 | validé | 26/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.9 | ajout à valider | 27/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.10 | ajout à valider | 27/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | validé | 26/12/2026 |
-| DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.2 | en rédaction | 26/12/2026 |
+| DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
 
 ## Décisions
 
@@ -23,9 +23,11 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0003](decisions/0003-boucle-ecrite-a-la-main.md) | Boucle écrite à la main | validée |
 | [ADR-0004](decisions/0004-outils-sans-sql-libre.md) | Outils contrôlés, pas de SQL libre | validée |
 | [ADR-0005](decisions/0005-citations-verifiees-par-programme.md) | Citations vérifiées par programme | validée |
-| [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | Gemini gratuit pour commencer, à confirmer sur les 15 questions de réglage |
+| [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | Gemini gratuit pour commencer, 14 puis 13 questions de réglage justes sur 15 |
 | [ADR-0007](decisions/0007-recherche-par-le-sens.md) | Pas de recherche par le sens dans la version 1 | écartée après essai |
 | [ADR-0008](decisions/0008-statut-de-la-reponse.md) | La réponse annonce son statut | proposée |
+| [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, reprise avec ADR-0010 |
+| [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | proposée, à mesurer |
 
 ## Règles
 
@@ -74,3 +76,16 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 26/12/2026 | DOC-04 | 1.7 | T-21 ajouté pour ENF-08, EF-06 en cours |
 | 26/12/2026 | ADR-0006 | | Premier essai réel : 3 questions de réglage réussies sur 3 |
 | 26/12/2026 | DOC-04 | 1.8 | Premier essai réel mentionné |
+| 26/12/2026 | ADR-0006 | | 15 questions de réglage : 14 justes, notation à confirmer par Nayal |
+| 27/12/2026 | ADR-0006 | | Deuxième passage : 13 justes. La phrase ajoutée à la consigne ne suffit pas |
+| 27/12/2026 | DOC-07 | 0.3 | Singulier et pluriel : deux essais, aucun gardé selon le critère fixé avant |
+| 27/12/2026 | ADR-0007 | | Mesure avec l'agent : 13 sur 24 pour 12 demandées, décision confirmée |
+| 27/12/2026 | DOC-07 | 0.4 | Mesure avec l'agent ajoutée : l'index au singulier n'est pas gardé |
+| 27/12/2026 | ADR-0009 | | Proposée, avec son critère écrit avant le code |
+| 27/12/2026 | DOC-03 | 1.8 | Dernier tour sans outil |
+| 27/12/2026 | DOC-04 | 1.9 | T-22 ajouté pour EF-05 |
+| 27/12/2026 | ADR-0009 | | Mesure arrêtée à 15 descriptions : 2 réponses fausses pour 1 permise, refusée seule |
+| 27/12/2026 | ADR-0010 | | Proposée, avec son critère écrit avant le code |
+| 27/12/2026 | ADR-0008 | | Condition du statut REFUS mise à jour |
+| 27/12/2026 | DOC-03 | 1.9 | Refus écrit par le programme, quota du jour constaté |
+| 27/12/2026 | DOC-04 | 1.10 | T-23 ajouté pour EF-05 et ENF-01 |

@@ -15,7 +15,7 @@ La première ligne de la réponse est un statut, retiré avant l'affichage. Chaq
 |---|---|
 | `SOURCES` | au moins une fiche citée, et toutes consultées pendant cette question |
 | `COMPTAGE` | l'outil `compter` a réussi pendant cette question |
-| `REFUS` | aucune fiche citée, sauf pour dire qu'un numéro n'existe pas ou qu'elle a été consultée |
+| `REFUS` | aucune : le texte du modèle n'est pas affiché, le programme écrit le sien ([ADR-0010](0010-refus-ecrit-par-le-programme.md)) |
 
 Un nombre à cinq chiffres absent des résultats d'outils est refusé aussi. Sinon, un faux numéro écrit sans le mot « ARIA » passerait.
 

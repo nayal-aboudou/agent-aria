@@ -1,6 +1,6 @@
 # Matrice de traçabilité
 
-`DOC-04` · Version 1.8 · État : validé · 26/12/2026
+`DOC-04` · Version 1.10 · État : ajout à valider · 27/12/2026
 
 Elle répond à deux questions : « pourquoi ce morceau existe-t-il ? » et « comment sait-on que cette exigence est tenue ? ».
 État possible : à faire, en cours, réussi, échoué.
@@ -11,16 +11,16 @@ Elle répond à deux questions : « pourquoi ce morceau existe-t-il ? » et « c
 | EF-02 | C3, C4 | ADR-0004 | T-02 : fiche connue lue, fiche absente signalée | 4 | réussi |
 | EF-03 | C3, C4 | ADR-0002, ADR-0004 | T-03 : comptages égaux à ceux d'un calcul indépendant | 4 | réussi |
 | EF-04 | C5, C7 | ADR-0005, ADR-0008 | T-04 : réponse sans numéro refusée quand un accident est utilisé | 5 | réussi |
-| EF-05 | C5, C7 | ADR-0005, ADR-0008 | T-05 : questions sans réponse refusées | 6 | à faire |
+| EF-05 | C5, C7 | ADR-0005, ADR-0008, ADR-0009, ADR-0010 | T-05 : questions sans réponse refusées ; T-22 : au dernier tour, aucun outil et une réponse obligatoire ; T-23 : refus écrit par le programme, absence non prouvée bloquée | 5 et 6 | en cours |
 | EF-06 | C5, C6 | ADR-0003, ADR-0006 | T-06 : outils attendus appelés selon le type de question | 5 | en cours |
 | EF-07 | C1, C2 | ADR-0001 | T-07 : deux exécutions donnent la même base ; T-18 : téléchargement coupé ou modifié refusé ; T-19 : la base est égale au fichier officiel | 1 | réussi |
 | EF-08 | C9 | ADR-0006 | T-08 : rapport produit, pannes comptées à part ; T-20 : les 45 questions sont justes selon la base | 2 et 6 | en cours |
 | EF-09 | C10 | à décider à l'étape 7 | T-09 : question posée depuis la page | 7 | à faire |
-| ENF-01 | C7 | ADR-0005, ADR-0008 | T-10 : numéro inventé et numéro non consulté bloqués | 5 | réussi |
+| ENF-01 | C5, C7 | ADR-0005, ADR-0008, ADR-0010 | T-10 : numéro inventé et numéro non consulté bloqués | 5 | réussi |
 | ENF-02 | C2, C8 | ADR-0003 | T-11 : toute ligne du journal contient les quatre versions | 5 | réussi |
 | ENF-03 | C1, C10 | ADR-0001, ADR-0002 | T-12 : installation dans un dossier vide avec le README seul | 7 | à faire |
 | ENF-04 | C3 | ADR-0002, ADR-0007 | T-13 : durée mesurée sur les questions de réglage | 3 | réussi |
-| ENF-05 | C6, C7 | ADR-0003, ADR-0006 | T-14 : arrêt au plafond avec un faux modèle | 5 | réussi |
+| ENF-05 | C6, C7 | ADR-0003, ADR-0006, ADR-0009 | T-14 : arrêt au plafond avec un faux modèle | 5 | réussi |
 | ENF-06 | C2, C4 | ADR-0002, ADR-0004 | T-15 : écriture refusée, requête piégée neutralisée, fiche piégée sans effet | 4 et 5 | en cours |
 | ENF-07 | C1 | ADR-0001 | T-16 : aucune donnée suivie par Git, BARPI cité dans le README | 7 | à faire |
 | ENF-08 | C6 | ADR-0003, ADR-0006 | T-17 : les tests de la boucle passent avec un faux modèle ; T-21 : le client Gemini passe avec un faux serveur, sans changer la boucle | 5 | réussi |

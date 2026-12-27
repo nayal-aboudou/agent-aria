@@ -61,5 +61,9 @@ class ModeleIndisponible(Exception):
 class Modele(Protocol):
     nom: str
 
-    def repondre(self, consigne: str, outils: list[dict], messages: list[Message]) -> Tour:
-        """Peut lever `ModeleIndisponible`. Ne modifie jamais `messages`."""
+    def repondre(self, consigne: str, outils: list[dict], messages: list[Message], *, outils_permis: bool = True) -> Tour:
+        """Peut lever `ModeleIndisponible`. Ne modifie jamais `messages`.
+
+        `outils_permis=False` : le modèle doit écrire sa réponse, sans demander d'outil. La liste des outils reste envoyée, car
+        les messages passés en parlent.
+        """

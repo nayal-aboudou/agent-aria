@@ -2,6 +2,7 @@
 
 Demander au modèle, exécuter les outils qu'il réclame, lui rendre les résultats, recommencer. Quand il répond, les
 garde-fous contrôlent. En cas de problème, une seule correction est demandée, puis la réponse est bloquée.
+Au dernier tour, les outils sont interdits : l'agent répond avec ce qu'il a vu, ou dit qu'il n'a pas trouvé (ADR-0009).
 La liste des messages ne fait que s'allonger : aucun message passé n'est réécrit.
 """
 
@@ -16,8 +17,14 @@ from agent_aria.garde_fous import Consultation, controler
 from agent_aria.journal import Journal, versions
 from agent_aria.modele import Appel, Message, Modele, ModeleIndisponible, Resultats, ResultatOutil, Utilisateur
 from agent_aria.outils import OUTILS, executer
+from agent_aria.refus import rediger
 
 CONSIGNE = (Path(__file__).parent / "consigne.md").read_text(encoding="utf-8")
+DERNIER_TOUR = (
+    "C'est ton dernier tour : tu ne peux plus utiliser d'outil. Donne maintenant ta réponse finale, seulement avec ce que tes outils "
+    "t'ont déjà montré. Si une fiche obtenue correspond à la question, cite-la, et dis ce que tu n'as pas pu vérifier. Si une fiche est "
+    "seulement proche, dis-le clairement. Si aucune ne convient, écris seulement « STATUT : REFUS »."
+)
 
 
 @dataclass(frozen=True)
@@ -79,7 +86,9 @@ def repondre(question: str, *, modele: Modele, base: sqlite3.Connection, journal
         messages: list[Message] = [Utilisateur(question)]
         corrigee = False
         while not (limite := limite_atteinte()):
-            tour = modele.repondre(CONSIGNE, OUTILS, list(messages))
+            if dernier := ligne["tours"] == limites.tours - 1:
+                messages.append(Utilisateur(DERNIER_TOUR))
+            tour = modele.repondre(CONSIGNE, OUTILS, list(messages), outils_permis=not dernier)
             ligne["tours"] += 1
             ligne["tokens_lus"] += tour.tokens_lus
             ligne["tokens_ecrits"] += tour.tokens_ecrits
@@ -87,11 +96,16 @@ def repondre(question: str, *, modele: Modele, base: sqlite3.Connection, journal
             if tour.arret == "refus":
                 return Resultat("refus_fournisseur", MESSAGES["refus_fournisseur"])
             messages.append(tour)
+            if tour.appels and dernier:  # interdit, donc jamais exécuté : personne ne lirait le résultat
+                continue
             if tour.appels:
                 messages.append(Resultats(tuple(_executer_appel(base, appel, vu, ligne, coupe=tour.arret == "coupe") for appel in tour.appels)))
                 continue
             verdict = controler(tour.texte, vu)
             problemes = verdict.problemes + (("La réponse a été coupée : sois plus court.",) if tour.arret == "coupe" else ())
+            if not problemes and verdict.statut == "REFUS":
+                ligne["refus_du_modele"] = verdict.texte
+                return Resultat("acceptee", rediger(ligne["appels"]), "REFUS")
             if not problemes:
                 return Resultat("acceptee", verdict.texte, verdict.statut, verdict.cites)
             ligne["problemes"].append({"reponse": tour.texte, "problemes": list(problemes)})
@@ -125,13 +139,12 @@ def _executer_appel(base: sqlite3.Connection, appel: Appel, vu: Consultation, li
     reponse = executer(base, appel.nom, appel.parametres)
     texte = reponse.texte()
     vu.numeros |= reponse.numeros
-    vu.absents |= reponse.absents
     vu.comptages += appel.nom == "compter" and not reponse.erreur
     vu.noter(texte)
     ligne["appels"].append(
         {
             "outil": appel.nom, "parametres": appel.parametres, "erreur": reponse.erreur, "numeros": sorted(reponse.numeros),
-            "secondes": round(time.monotonic() - debut, 3), "resultat": texte,
+            "secondes": round(time.monotonic() - debut, 3), "resultat": texte, "constat": reponse.constat,
         }  # fmt: skip
     )
     return ResultatOutil(appel.id, texte, reponse.erreur)

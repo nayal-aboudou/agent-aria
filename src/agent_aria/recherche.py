@@ -58,10 +58,13 @@ def ouvrir_base(chemin: Path = BASE) -> sqlite3.Connection:
     return sqlite3.connect(f"{chemin.resolve().as_uri()}?mode=ro", uri=True)
 
 
+def mots_utiles(description: str) -> list[str]:
+    return [mot for mot in mots(description) if mot not in MOTS_VIDES and len(mot) > 1]
+
+
 def requete_plein_texte(description: str) -> str:
     """« Le feu d'un silo » donne « "feu" OR "silo" ». Chaque mot est entre guillemets : ce n'est jamais une commande FTS5."""
-    utiles = [mot for mot in mots(description) if mot not in MOTS_VIDES and len(mot) > 1]
-    return " OR ".join(f'"{mot}"' for mot in utiles)
+    return " OR ".join(f'"{mot}"' for mot in mots_utiles(description))
 
 
 def chercher(

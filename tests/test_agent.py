@@ -6,7 +6,7 @@ from contextlib import closing
 import pytest
 from test_ingestion import construire, fichier, ligne
 
-from agent_aria.agent import CONSIGNE, Limites, repondre
+from agent_aria.agent import CONSIGNE, DERNIER_TOUR, Limites, repondre
 from agent_aria.journal import Journal, empreinte
 from agent_aria.modele import Appel, ModeleIndisponible, Resultats, Tour, Utilisateur
 from agent_aria.outils import OUTILS
@@ -21,9 +21,11 @@ class FauxModele:
     def __init__(self, *tours):
         self.tours = list(tours)
         self.recus = []
+        self.permis = []
 
-    def repondre(self, consigne, outils, messages):
+    def repondre(self, consigne, outils, messages, *, outils_permis=True):
         self.recus.append((consigne, outils, messages))
+        self.permis.append(outils_permis)
         tour = self.tours.pop(0) if len(self.tours) > 1 else self.tours[0]
         if isinstance(tour, Exception):
             raise tour
@@ -160,6 +162,34 @@ def test_la_boucle_n_obeit_pas_a_une_fiche_piegee(poser):
 def test_arret_a_la_limite(poser, limites, appels, raison):
     resultat, modele, trace = poser(outil("lire_fiche", numero_aria=11111), limites=limites)
     assert (resultat.etat, trace["limite"], len(modele.recus)) == ("limite", raison, appels)
+
+
+def test_au_dernier_tour_l_agent_doit_repondre(poser):
+    """T-22 : outils permis jusqu'à l'avant-dernier tour, puis interdits, et un message le dit à la fin de l'historique."""
+    lecture, reponse = outil("lire_fiche", numero_aria=11111), dit("STATUT : SOURCES\nARIA 11111.")
+    resultat, modele, trace = poser(lecture, lecture, reponse, limites=Limites(tours=3))
+    assert (resultat.etat, resultat.cites, trace["tours"]) == ("acceptee", (11111,), 3)
+    assert modele.permis == [True, True, False]
+    envois = [messages for _, _, messages in modele.recus]
+    assert envois[2][-1] == Utilisateur(DERNIER_TOUR) and envois[2][: len(envois[1])] == envois[1]
+    assert Utilisateur(DERNIER_TOUR) not in envois[1]
+
+
+def test_au_dernier_tour_un_outil_demande_quand_meme_n_est_pas_execute(poser):
+    resultat, _, trace = poser(outil("lire_fiche", numero_aria=11111), limites=Limites(tours=3))
+    assert (resultat.etat, trace["tours"], len(trace["appels"])) == ("limite", 3, 2)
+
+
+@pytest.mark.parametrize("mauvaise", ["STATUT : SOURCES\nVoir ARIA 22222.", "Sans statut."])
+def test_au_dernier_tour_les_garde_fous_controlent_encore(poser, mauvaise):
+    """Plus de tour pour corriger : la réponse refusée n'est pas montrée."""
+    resultat, _, trace = poser(outil("lire_fiche", numero_aria=11111), dit(mauvaise), limites=Limites(tours=2))
+    assert resultat.etat == "limite" and mauvaise not in resultat.texte and len(trace["problemes"]) == 1
+
+
+def test_une_reponse_avant_le_dernier_tour_ne_change_rien(poser):
+    _, modele, _ = poser(outil("lire_fiche", numero_aria=11111), dit("STATUT : SOURCES\nARIA 11111."), limites=Limites(tours=3))
+    assert modele.permis == [True, True]
 
 
 def test_le_plafond_total_compte_les_questions_passees(poser):

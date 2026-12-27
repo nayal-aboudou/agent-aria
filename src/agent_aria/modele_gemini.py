@@ -49,7 +49,7 @@ class Gemini:
         self.nom = f"{MODELE}, réflexion {REFLEXION}"
         self._cle, self._url, self._pauses, self._delai = cle, url, pauses, delai
 
-    def repondre(self, consigne: str, outils: list[dict], messages: list[Message]) -> Tour:
+    def repondre(self, consigne: str, outils: list[dict], messages: list[Message], *, outils_permis: bool = True) -> Tour:
         noms = {e["id"]: e["name"] for m in messages if isinstance(m, Tour) for e in m.brut if e["type"] == "function_call"}
         corps = {
             "model": MODELE,
@@ -59,6 +59,8 @@ class Gemini:
             "tools": [{"type": "function", "name": o["nom"], "description": o["description"], "parameters": o["parametres"]} for o in outils],
             "input": [etape for message in messages for etape in _vers_gemini(message, noms)],
         }
+        if not outils_permis:
+            corps["generation_config"]["tool_choice"] = "none"
         return self._envoyer(json.dumps(corps, ensure_ascii=False).encode("utf-8"))
 
     def _envoyer(self, corps: bytes) -> Tour:
@@ -132,6 +134,9 @@ def _erreur(contenu: bytes) -> tuple[str, str]:
         code = erreur.get("code", "")
         if not isinstance(code, str):
             code = "quota_exceeded" if b"PerDay" in contenu else str(erreur.get("status", code)).lower()
-        return code, str(erreur.get("message", ""))
+        message = str(erreur.get("message", ""))
+        if "per day" in message:  # constaté le 27/12/2026 : le quota du jour arrive aussi avec le code « too_many_requests »
+            code = "quota_exceeded"
+        return code, message
     except (ValueError, LookupError, TypeError, AttributeError):
         return "", contenu[:200].decode("utf-8", "replace")

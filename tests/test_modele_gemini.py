@@ -82,6 +82,16 @@ def test_demande_envoyee(serveur):
     assert corps["tools"][1]["parameters"] == OUTILS[1]["parametres"]
 
 
+def test_outils_interdits_mais_toujours_decrits(serveur):
+    """Les messages passés parlent des outils : leur liste doit rester la même, seul le choix change."""
+    client = serveur(texte("Oui."))
+    client.repondre(CONSIGNE, OUTILS, QUESTION)
+    client.repondre(CONSIGNE, OUTILS, QUESTION, outils_permis=False)
+    libre, interdit = (corps for _, corps in serveur.recus)
+    assert "tool_choice" not in libre["generation_config"]
+    assert interdit["generation_config"].pop("tool_choice") == "none" and interdit == libre
+
+
 def test_reponse_traduite(serveur):
     tour = serveur(texte("Oui.")).repondre(CONSIGNE, OUTILS, QUESTION)
     assert (tour.texte, tour.appels, tour.arret) == ("Oui.", (), "fin")
@@ -121,6 +131,7 @@ def test_panne_passagere_puis_reussite(serveur, panne):
     [
         (erreur(503, "service_unavailable"), 3, "service_unavailable"),
         (erreur(429, "quota_exceeded"), 1, "quota_exceeded"),
+        ((429, {"error": {"code": "too_many_requests", "message": "Rate limit exceeded (limit: 500 requests per day)."}}), 1, "quota_exceeded"),
         (erreur(401, "authentication"), 1, "authentication"),
         (erreur(400, "invalid_request"), 1, "invalid_request"),
         (ancienne_erreur(400, "INVALID_ARGUMENT"), 1, "invalid_argument. Détail"),

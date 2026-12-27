@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.7 · État : ajout à valider · 26/12/2026
+`DOC-03` · Version 1.9 · État : ajout à valider · 27/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -83,7 +83,7 @@ flowchart TB
 | C2 | Base SQLite | stocke les fiches, l'index plein texte et la provenance | connaître l'agent |
 | C3 | Recherche | seul endroit qui contient du SQL | parler au modèle |
 | C4 | Outils | trois fonctions aux paramètres contrôlés | exécuter du SQL reçu du modèle |
-| C5 | Agent | la boucle : modèle, outil, résultat, puis encore | connaître le fournisseur du modèle |
+| C5 | Agent | la boucle : modèle, outil, résultat, puis encore. Écrit le texte des refus | connaître le fournisseur du modèle |
 | C6 | Client du modèle | traduit vers l'API choisie, compte tokens et coût | décider quoi que ce soit |
 | C7 | Garde-fous | vérifie les citations, applique les limites | réécrire la réponse |
 | C8 | Journal | une ligne par question, avec toutes les versions | être modifié après coup |
@@ -207,13 +207,17 @@ numéro réel mais jamais consulté est donc refusé aussi, car le modèle l'aur
 
 La réponse commence par un statut, `SOURCES`, `COMPTAGE` ou `REFUS`, que les garde-fous contrôlent ([ADR-0008](decisions/0008-statut-de-la-reponse.md)).
 
+Au dernier tour, les outils sont interdits : l'agent répond avec ce qu'il a vu, ou dit qu'il n'a pas trouvé
+([ADR-0009](decisions/0009-reponse-au-dernier-tour.md)). Le texte d'un refus est écrit par le programme, à partir des appels d'outils : il
+n'affirme une absence que si un outil l'a vérifiée ([ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md)). Les deux restent à mesurer.
+
 L'historique ne fait que s'allonger : une correction s'ajoute à la suite, on ne réécrit jamais un message passé.
 
 **Limites par défaut, réglables :**
 
 | Limite | Valeur | Pourquoi |
 |---|---|---|
-| Tours par question | 8 | évite de tourner en rond |
+| Tours par question | 8, dont le dernier sans outil | évite de tourner en rond |
 | Coût par question | 0,25 $ | environ deux fois l'estimation la plus chère d'ADR-0006 [supposé] |
 | Coût total du journal | 5 $ | arrête tout, même après un redémarrage |
 | Durée par question | 120 secondes | l'utilisateur attend |
@@ -234,10 +238,12 @@ fournisseur est prévu, car des questions sur des explosions ou des toxiques peu
 | Ligne CSV mal formée | nombre de colonnes | rangée dans REJET avec sa raison |
 | Caractères spéciaux dans la recherche | test dédié | la requête est neutralisée avant l'index |
 | Aucun résultat | liste vide | l'agent reformule, puis refuse |
-| L'agent tourne en rond | 8 tours ou plafond de coût atteint | arrêt et message honnête |
+| L'agent tourne en rond | dernier tour atteint | outils interdits, réponse obligatoire |
+| Plafond de coût ou de durée atteint | contrôle avant chaque appel | arrêt et message honnête |
 | Modèle indisponible ou trop lent | erreur ou délai dépassé | trois nouveaux essais au plus en 60 secondes, puis échec enregistré à part |
-| Quota gratuit du jour épuisé | code `quota_exceeded` | aucun nouvel essai, panne enregistrée à part |
+| Quota gratuit du jour épuisé, 500 appels | code `quota_exceeded`, ou « per day » dans le message | aucun nouvel essai, panne enregistrée à part |
 | Numéro ARIA inventé | garde-fou C7 | une correction, puis réponse bloquée |
+| « La base ne contient pas… » sans preuve | garde-fou C7 | une correction, puis réponse bloquée |
 | Consigne cachée dans une fiche | test avec une fiche piégée | le texte des fiches est présenté comme une donnée, et les outils ne savent que lire |
 
 Pendant l'évaluation, une panne technique n'est **jamais** comptée comme une mauvaise réponse : elle est rangée à part et rejouée.

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from agent_aria.ingestion import LIBELLES, decouper
-from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, chercher, compter, lire, normaliser, provenance, valeurs
+from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, chercher, compter, lire, mots_utiles, normaliser, provenance, valeurs
 
 TEXTE_MAX = 6000  # caractères : la plus longue fiche actuelle en fait 5 960
 DESCRIPTION_MAX = 500  # caractères : au-delà, la recherche ralentit (1,4 seconde pour 6 000 caractères)
@@ -108,13 +108,13 @@ OUTILS = [
 class Reponse:
     """`numeros` : fiches que le modèle a vraiment vues. Le garde-fou n'accepte que ces citations (ADR-0005).
 
-    `absents` : numéros demandés et absents de la base. L'agent peut les nommer, mais seulement pour dire qu'ils n'existent pas.
+    `constat` : une absence vérifiée par le programme, écrite pour l'utilisateur. Elle est affichée si l'agent refuse (ADR-0010).
     """
 
     contenu: dict
     numeros: frozenset[int] = frozenset()
-    absents: frozenset[int] = frozenset()
     erreur: bool = False
+    constat: str = ""
 
     def texte(self) -> str:
         """En JSON, le texte d'une fiche reste une donnée entre guillemets : il ne peut pas se mêler au reste du message."""
@@ -122,7 +122,11 @@ class Reponse:
 
 
 class DemandeInvalide(Exception):
-    """La demande du modèle ne peut pas être exécutée. Le message lui est destiné."""
+    """La demande du modèle ne peut pas être exécutée. Le message lui est destiné, le constat va à l'utilisateur."""
+
+    def __init__(self, message: str, constat: str = "") -> None:
+        super().__init__(message)
+        self.constat = constat
 
 
 def executer(base: sqlite3.Connection, nom: str, parametres: dict) -> Reponse:
@@ -132,7 +136,7 @@ def executer(base: sqlite3.Connection, nom: str, parametres: dict) -> Reponse:
             raise DemandeInvalide(f"L'outil « {nom} » n'existe pas. Outils disponibles : {', '.join(_FONCTIONS)}.")
         return _FONCTIONS[nom](base, **_controler(nom, parametres))
     except DemandeInvalide as refus:
-        return Reponse({"erreur": str(refus)}, erreur=True)
+        return Reponse({"erreur": str(refus)}, erreur=True, constat=refus.constat)
 
 
 def _controler(nom: str, parametres: dict) -> dict:
@@ -188,10 +192,11 @@ def _reconnaitre(base: sqlite3.Connection, colonne: str, valeur: str) -> list[st
         return connues[cle]
     if colonne == "departement":
         raise DemandeInvalide(f"Aucun département « {valeur} » dans la base. Donne son code : « 13 », « 2A » ou « 974 ».")
-    proches = [connues[x][0] for x in difflib.get_close_matches(cle, connues, n=5, cutoff=0.7)]
+    proches = " ; ".join(connues[x][0] for x in difflib.get_close_matches(cle, connues, n=5, cutoff=0.7))
     raise DemandeInvalide(
         f"La base ne contient aucun accident dont le champ {colonne} est « {valeur} »."
-        + (f" Noms qui ressemblent, au cas où il serait mal écrit : {' ; '.join(proches)}." if proches else "")
+        + (f" Noms qui ressemblent, au cas où il serait mal écrit : {proches}." if proches else ""),
+        f"Aucun accident n'est enregistré sous le nom de {colonne} « {valeur} »." + (f" Noms proches : {proches}." if proches else ""),
     )
 
 
@@ -202,14 +207,29 @@ def _chercher_accidents(base: sqlite3.Connection, description: str, nombre: int 
         (pays,) = _reconnaitre(base, "pays", pays)
     trouvees = chercher(base, description, pays=pays, limite=nombre, **annees)
     if not trouvees:
-        return Reponse({"resultats": [], "message": "Aucune fiche ne contient ces mots avec ces filtres. Essaie d'autres mots."})
+        contenu = {"resultats": [], "message": "Aucune fiche ne contient ces mots avec ces filtres. Essaie d'autres mots."}
+        return Reponse(contenu, constat=_mots_absents(description, pays, **annees))
     return Reponse({"resultats": [vars(r) for r in trouvees]}, frozenset(r.numero_aria for r in trouvees))
+
+
+def _mots_absents(description: str, pays: str | None, annee_min: int | None = None, annee_max: int | None = None) -> str:
+    """« Mot exact » est important : la recherche ne voit pas « lapins » quand on cherche « lapin »."""
+    ecrits = {normaliser(mot): mot.lower() for mot in re.findall(r"[^\W_]+", description)}
+    cherches = [ecrits.get(mot, mot) for mot in mots_utiles(description)]  # avec leurs accents, pour l'affichage
+    if not cherches:  # que des mots comme « le » ou « accident » : rien n'a été cherché, donc rien n'est prouvé
+        return ""
+    filtres = {"pays": pays, "à partir de": annee_min, "jusqu'en": annee_max}
+    ou = "".join(f", {nom} {valeur}" for nom, valeur in filtres.items() if valeur is not None)
+    if len(cherches) == 1:
+        return f"Aucune fiche ne contient le mot exact « {cherches[0]} »{ou}."
+    return f"Aucune fiche ne contient un seul de ces mots exacts : {', '.join(cherches)}{ou}."
 
 
 def _lire_fiche(base: sqlite3.Connection, numero_aria: int) -> Reponse:
     fiche = lire(base, numero_aria)
     if fiche is None:
-        return Reponse({"erreur": f"Le numéro ARIA {numero_aria} n'existe pas dans la base."}, absents=frozenset({numero_aria}), erreur=True)
+        absence = f"Le numéro ARIA {numero_aria} n'existe pas dans la base."
+        return Reponse({"erreur": absence}, erreur=True, constat=absence)
     for champ in CHAMPS_A_LIBELLES.values():  # sans la traduction anglaise
         fiche[champ] = decouper(fiche[champ] or "", LISTES[champ]["fr"], LISTES[champ]["en"])
     texte = fiche.pop("contenu")
