@@ -1,0 +1,20 @@
+[
+  {"question": "R01", "description": "cendres benne chaufferie incendie feu"},
+  {"question": "R01", "description": "cendres benne chaufferie"},
+  {"question": "R02", "description": "laiterie station d'épuration tuyau déboîté chantier"},
+  {"question": "R02", "description": "laiterie station d epuration tuyau deboite chantier"},
+  {"question": "R03", "description": "foudre méthaniseur biogaz incendie explosion"},
+  {"question": "R03", "description": "foudre méthaniseur biogaz explosion incendie"},
+  {"question": "R04", "description": "protoxyde d azote incinérateur bouteille bonbonne"},
+  {"question": "R04", "description": "protoxyde d azote incinérateur"},
+  {"question": "R05", "description": "salarié tombé eau tronc vanne barrage"},
+  {"question": "R05", "description": "barrage tronc d'arbre vanne salarié chute eau"},
+  {"question": "R06", "description": "lapins digue Loire terriers"},
+  {"question": "R06", "description": "lapins digue Loire 2 km"},
+  {"question": "R06", "description": "lapin digue Loire terrier"},
+  {"question": "R06", "description": "lapin digue Loire"},
+  {"question": "R06", "description": "fouisseur digue Loire"},
+  {"question": "R06", "description": "lapin"},
+  {"question": "R06", "description": "digue km"},
+  {"question": "R06", "description": "terrier"}
+]

@@ -1,16 +1,18 @@
 """Mesure la recherche seule, sans IA, et compare les réglages essayés (résultats commentés dans DOC-07).
 
-Deux lots, jamais l'examen : les 6 questions « trouver » du réglage, et les 24 descriptions de `evaluation/recherche.json`.
+Trois lots, jamais l'examen : les 6 questions « trouver » du réglage, les recherches que l'agent a écrites pour ces 6 questions
+(`evaluation/recherches_agent.json`), et les 24 descriptions de `evaluation/recherche.json`.
 Lancer : uv run python scripts/mesurer_recherche.py
 """
 
+import json
 import sqlite3
 import sys
 import time
 from collections.abc import Callable
 from contextlib import closing
 
-from verifier_questions import charger_descriptions, charger_questions, fiches_acceptees
+from verifier_questions import DOSSIER, charger_descriptions, charger_questions, fiches_acceptees
 
 from agent_aria.recherche import MOTS_VIDES, chercher, mots, ouvrir_base, requete_plein_texte
 
@@ -31,11 +33,32 @@ def debuts_de_mots(texte: str) -> str:
     return " OR ".join(dict.fromkeys(morceaux))
 
 
+def formes(mot: str) -> list[str]:
+    """Le mot, puis son autre nombre : « lapin » et « lapins », « cheval » et « chevaux », « tuyau » et « tuyaux »."""
+    if mot.isdigit():
+        return [mot]
+    if mot.endswith(("eaux", "yaux")):
+        return [mot, mot[:-1]]
+    if mot.endswith("aux"):
+        return [mot, mot[:-3] + "al"]
+    if mot.endswith("al"):
+        return [mot, mot[:-2] + "aux"]
+    if mot[-1] in "sx":
+        return [mot, mot[:-1]] if len(mot) > 3 else [mot]
+    return [mot, mot + ("x" if mot.endswith(("au", "eu")) else "s")]
+
+
+def singulier_et_pluriel(texte: str) -> str:
+    utiles = [mot for mot in mots(texte) if mot not in MOTS_VIDES and len(mot) > 1]
+    return " OR ".join(f'"{forme}"' for forme in dict.fromkeys(f for mot in utiles for f in formes(mot)))
+
+
 REGLAGES: dict[str, tuple[Callable[[str], str], str]] = {
     "A. tous les mots": (tous_les_mots, "1, 1, 1"),
     "B. sans mots vides (gardé)": (requete_plein_texte, "1, 1, 1"),
     "C. B + débuts de mots": (debuts_de_mots, "1, 1, 1"),
     "D. B + titre compté 3 fois": (requete_plein_texte, "3, 1, 1"),
+    "E. B + singulier et pluriel": (singulier_et_pluriel, "1, 1, 1"),
 }
 
 
@@ -48,8 +71,11 @@ def rang(base: sqlite3.Connection, requete: str, poids: str, bonnes: set[int]) -
 
 def charger_lots(base: sqlite3.Connection) -> dict[str, list[tuple[str, set[int]]]]:
     reglage = [q for q in charger_questions()["reglage"] if q["type"] == "trouver"]
+    acceptees = {q["id"]: set(fiches_acceptees(q, base)) for q in reglage}
+    recherches = json.loads((DOSSIER / "recherches_agent.json").read_text(encoding="utf-8"))
     return {
-        "réglage": [(q["question"], set(fiches_acceptees(q, base))) for q in reglage],
+        "réglage": [(q["question"], acceptees[q["id"]]) for q in reglage],
+        "agent": [(r["description"], acceptees[r["question"]]) for r in recherches],
         "autres mots": [(q["question"], set(q["fiches"])) for q in charger_descriptions()],
     }
 

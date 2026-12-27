@@ -5,6 +5,8 @@ import time
 from contextlib import closing
 
 import pytest
+from essai_singulier_pluriel import au_singulier, requete_au_singulier, singulier
+from mesurer_recherche import charger_lots, formes
 from test_ingestion import construire, fichier, ligne
 from verifier_questions import charger_questions, fiches_acceptees
 
@@ -92,6 +94,24 @@ def test_nombre_de_resultats_borne(petite, demande, obtenu):
 def test_lecture_seule(petite):
     with pytest.raises(sqlite3.OperationalError, match="readonly"):
         petite.execute("DELETE FROM accident")
+
+
+@pytest.mark.parametrize(
+    "un, plusieurs",
+    [("lapin", "lapins"), ("cheval", "chevaux"), ("eau", "eaux"), ("tuyau", "tuyaux"), ("feu", "feux"), ("travail", "travaux")],
+)
+def test_essai_singulier_et_pluriel_ne_font_qu_un_mot(un, plusieurs):
+    """Essais E et F de DOC-07, non gardés : si ces règles étaient fausses, la mesure ne voudrait rien dire."""
+    assert singulier(un) == singulier(plusieurs) == un
+    assert requete_au_singulier(plusieurs) == f'"{un}"' and au_singulier(f"Des {plusieurs}.") == f"des {un}."
+    assert un == "travail" or set(formes(un)) == set(formes(plusieurs)) == {un, plusieurs}
+
+
+@avec_base
+def test_les_recherches_de_l_agent_viennent_du_reglage(vraie):
+    """Jamais de l'examen : chaque recherche vise une question « trouver » du réglage, sans doublon."""
+    recherches = [texte for texte, bonnes in charger_lots(vraie)["agent"] if bonnes]
+    assert len(recherches) == len(set(recherches)) == 18
 
 
 @avec_base
