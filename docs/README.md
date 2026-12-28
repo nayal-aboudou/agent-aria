@@ -8,7 +8,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.9 | ajout à valider | 27/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.10 | ajout à valider | 28/12/2026 |
 | DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.10 | ajout à valider | 27/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | validé | 26/12/2026 |
@@ -26,8 +26,8 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | Gemini gratuit pour commencer, 14 puis 13 questions de réglage justes sur 15 |
 | [ADR-0007](decisions/0007-recherche-par-le-sens.md) | Pas de recherche par le sens dans la version 1 | écartée après essai |
 | [ADR-0008](decisions/0008-statut-de-la-reponse.md) | La réponse annonce son statut | proposée |
-| [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, reprise avec ADR-0010 |
-| [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | proposée, à mesurer |
+| [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, gardée avec ADR-0010 par dérogation |
+| [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | gardée par dérogation jusqu'à l'examen, critère manqué d'une fiche |
 
 ## Règles
 
@@ -89,3 +89,6 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 27/12/2026 | ADR-0008 | | Condition du statut REFUS mise à jour |
 | 27/12/2026 | DOC-03 | 1.9 | Refus écrit par le programme, quota du jour constaté |
 | 27/12/2026 | DOC-04 | 1.10 | T-23 ajouté pour EF-05 et ENF-01 |
+| 28/12/2026 | ADR-0010 | | Mesure complète : 4 conditions sur 5, il manque une fiche à la condition 2 |
+| 28/12/2026 | ADR-0009, ADR-0010 | | Gardées par dérogation de Nayal jusqu'à l'examen |
+| 28/12/2026 | DOC-03 | 1.10 | Dérogation signalée |

@@ -1,6 +1,6 @@
 # ADR-0009 : au dernier tour, l'agent doit répondre
 
-État : refusée seule selon le critère, reprise avec ADR-0010 · 27/12/2026 · Exigences : EF-05, ENF-05
+État : refusée seule selon le critère, gardée avec ADR-0010 par dérogation · 28/12/2026 · Exigences : EF-05, ENF-05
 
 ## Contexte
 
