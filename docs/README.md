@@ -24,7 +24,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0003](decisions/0003-boucle-ecrite-a-la-main.md) | Boucle écrite à la main | validée |
 | [ADR-0004](decisions/0004-outils-sans-sql-libre.md) | Outils contrôlés, pas de SQL libre | validée |
 | [ADR-0005](decisions/0005-citations-verifiees-par-programme.md) | Citations vérifiées par programme | validée |
-| [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | Gemini gratuit pour commencer, 14 puis 13 questions de réglage justes sur 15 |
+| [ADR-0006](decisions/0006-modele-de-langage.md) | Modèle de langage | validée : Gemini gratuit gardé pour la version 1, sans comparaison avec un second modèle |
 | [ADR-0007](decisions/0007-recherche-par-le-sens.md) | Pas de recherche par le sens dans la version 1 | écartée après essai |
 | [ADR-0008](decisions/0008-statut-de-la-reponse.md) | La réponse annonce son statut | proposée |
 | [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, gardée avec ADR-0010 par dérogation |
@@ -98,3 +98,4 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 28/12/2026 | ADR-0011 | | Création, puis mesure : gardée selon le critère |
 | 28/12/2026 | DOC-08 | 1.0 | Second essai : 0 obéissance sur 18, 18 bonnes réponses sur 18 |
 | 28/12/2026 | DOC-03, DOC-04 | 1.11 | ADR-0011 et T-24 ajoutés, T-15 réussi |
+| 28/12/2026 | ADR-0006 | | Validée : Gemini 3.5 Flash-Lite gratuit gardé, DeepSeek écarté car payant |
