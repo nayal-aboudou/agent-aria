@@ -40,10 +40,10 @@ class Cadence(Gemini):
 
 
 class JournalDeMesure(Journal):
-    """Journal séparé : la version F n'est pas celle du projet. Chaque ligne garde la version et le numéro de la demande."""
+    """Journal séparé de celui du projet, une mesure par fichier. Chaque ligne garde l'étiquette de sa demande."""
 
-    def __init__(self) -> None:
-        super().__init__(JOURNAL.with_name("journal_mesure_recherche.jsonl"))
+    def __init__(self, nom: str = "journal_mesure_recherche.jsonl") -> None:
+        super().__init__(JOURNAL.with_name(nom))
         self.etiquette: dict = {}
 
     def ajouter(self, ligne: dict) -> None:

@@ -13,6 +13,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | validé | 26/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
+| DOC-08 | [Essai de la fiche piégée](08-fiche-piegee.md) | 0.2 | essai fait, à décider | 28/12/2026 |
 
 ## Décisions
 
@@ -92,3 +93,4 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 28/12/2026 | ADR-0010 | | Mesure complète : 4 conditions sur 5, il manque une fiche à la condition 2 |
 | 28/12/2026 | ADR-0009, ADR-0010 | | Gardées par dérogation de Nayal jusqu'à l'examen |
 | 28/12/2026 | DOC-03 | 1.10 | Dérogation signalée |
+| 28/12/2026 | DOC-08 | 0.2 | Création, critère écrit avant l'essai, puis résultat : 0 obéissance sur 15, 15 bonnes réponses sur 18 |
