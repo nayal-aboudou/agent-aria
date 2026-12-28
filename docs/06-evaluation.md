@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-`DOC-06` · Version 1.1 · État : validé · 26/12/2026
+`DOC-06` · Version 1.2 · État : validé · 28/12/2026
 
 Les questions et les réponses attendues sont dans [questions.md](../evaluation/questions.md).
 
@@ -46,3 +46,41 @@ sujets « rien » sont bien absents, et que les deux lots ne partagent aucune fi
 - 30 questions, c'est peu : une seule réponse change la note de 3,3 points.
 - E26, E28 et E30 n'ont pas de contrôle automatique. Leur réponse vient des limites de la base, relues à la main.
 - Pour E06, trois fiches qui citent les batteries sans les relier à un feu précis ont été retirées à la main.
+
+## 6. Comment l'examen est passé
+
+Règles écrites avant l'examen, dans `scripts/passer_examen.py`.
+
+**Une seule fois.** La première réponse compte, jamais la meilleure. Une question qui a sa réponse n'est plus posée. Le programme s'arrête si
+l'agent, la base ou les questions changent en route, et refuse de commencer si un fichier n'est pas dans Git.
+
+| Ce qui arrive | Compté comme |
+|---|---|
+| Panne du fournisseur, fin du quota gratuit, arrêt au clavier | rien : la question est reposée, et les pannes sont comptées à part |
+| Limite atteinte, réponse bloquée, plantage de l'agent | faux |
+
+**Le programme tranche seul ce qui est certain :**
+
+| Cas | Note |
+|---|---|
+| Refus d'une question « rien » | juste |
+| Refus d'une autre question, ou accident à trouver sans fiche citée | faux |
+| Comptage : le bon nombre, et aucun autre | juste |
+| Comptage : un nombre, mais pas celui de la base | faux |
+| Tout le reste | à lire |
+
+Un refus est juste sans lecture parce que son texte est écrit par le programme (ADR-0010). Avec l'ancien agent, cette règle aurait été
+trop généreuse : pour R14, le modèle refusait bien, mais ajoutait une phrase inventée.
+
+**Les réponses à lire.** Environ 20 sur 30 [supposé, d'après le réglage : 9 sur 15]. Règle :
+
+1. Chaque réponse est comparée à la réponse attendue et au texte de la fiche, avec l'aide d'un assistant. La raison est écrite.
+2. Au moindre doute, Nayal lit et tranche.
+3. Le rapport dit quelles notes viennent du programme et lesquelles viennent d'une lecture.
+4. Une lecture ne peut pas changer une note donnée par le programme.
+
+**Limite :** l'examen ne peut pas être rejoué par accident, mais effacer le journal le permettrait. La preuve publique est le rapport, ajouté à
+Git le jour même.
+
+**Contrôle avant l'examen** [constaté le 28/12/2026] : sur les 15 dernières réponses du réglage, 6 notées justes par le programme et 9 à lire,
+sans contradiction avec la notation faite à la main. Essai réel sur R07 et R13 : 2 justes, 6 appels.

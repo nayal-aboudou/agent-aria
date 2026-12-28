@@ -9,9 +9,9 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
 | DOC-03 | [Architecture](03-architecture.md) | 1.11 | ajout à valider | 28/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.11 | ajout à valider | 28/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.12 | ajout à valider | 28/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
-| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | validé | 26/12/2026 |
+| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.2 | validé | 28/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
 | DOC-08 | [Essai de la fiche piégée](08-fiche-piegee.md) | 1.0 | critère atteint au second essai | 28/12/2026 |
 
@@ -99,3 +99,5 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 28/12/2026 | DOC-08 | 1.0 | Second essai : 0 obéissance sur 18, 18 bonnes réponses sur 18 |
 | 28/12/2026 | DOC-03, DOC-04 | 1.11 | ADR-0011 et T-24 ajoutés, T-15 réussi |
 | 28/12/2026 | ADR-0006 | | Validée : Gemini 3.5 Flash-Lite gratuit gardé, DeepSeek écarté car payant |
+| 28/12/2026 | DOC-06 | 1.2 | Déroulement de l'examen et règles de notation, validés par Nayal avant l'examen |
+| 28/12/2026 | DOC-04 | 1.12 | T-08 précisé : aucune question posée deux fois |

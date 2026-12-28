@@ -31,10 +31,13 @@ class Cadence(Gemini):
     """Attend avant un appel si 14 appels sont déjà partis dans la dernière minute."""
 
     recents: deque[float] = deque(maxlen=APPELS_PAR_MINUTE)
+    attente: float = 0.0  # secondes passées à attendre depuis la dernière remise à zéro
 
     def repondre(self, *arguments, **options):
         if len(self.recents) == APPELS_PAR_MINUTE:
-            time.sleep(max(0.0, 61 - (time.monotonic() - self.recents[0])))
+            pause = max(0.0, 61 - (time.monotonic() - self.recents[0]))
+            time.sleep(pause)
+            self.attente += pause
         self.recents.append(time.monotonic())
         return super().repondre(*arguments, **options)
 
