@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from agent_aria.ingestion import LIBELLES, decouper
-from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, chercher, compter, lire, mots_utiles, normaliser, provenance, valeurs
+from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, autre_nombre, chercher, compter, lire, mots_utiles, normaliser, provenance, valeurs
 
 TEXTE_MAX = 6000  # caractères : la plus longue fiche actuelle en fait 5 960
 DESCRIPTION_MAX = 500  # caractères : au-delà, la recherche ralentit (1,4 seconde pour 6 000 caractères)
@@ -206,10 +206,12 @@ def _chercher_accidents(base: sqlite3.Connection, description: str, nombre: int 
     if pays is not None:
         (pays,) = _reconnaitre(base, "pays", pays)
     trouvees = chercher(base, description, pays=pays, limite=nombre, **annees)
+    conseils = [f"Le mot « {mot} » n'est dans aucune fiche, mais « {autre} » y est." for mot, autre in autre_nombre(base, description).items()]
+    conseil = {"conseil": " ".join([*conseils, "Relance la recherche avec cette écriture."])} if conseils else {}
     if not trouvees:
         contenu = {"resultats": [], "message": "Aucune fiche ne contient ces mots avec ces filtres. Essaie d'autres mots."}
-        return Reponse(contenu, constat=_mots_absents(description, pays, **annees))
-    return Reponse({"resultats": [vars(r) for r in trouvees]}, frozenset(r.numero_aria for r in trouvees))
+        return Reponse(contenu | conseil, constat=_mots_absents(description, pays, **annees))
+    return Reponse(conseil | {"resultats": [vars(r) for r in trouvees]}, frozenset(r.numero_aria for r in trouvees))
 
 
 def _mots_absents(description: str, pays: str | None, annee_min: int | None = None, annee_max: int | None = None) -> str:

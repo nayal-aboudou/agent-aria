@@ -14,7 +14,7 @@ from contextlib import closing
 
 from verifier_questions import DOSSIER, charger_descriptions, charger_questions, fiches_acceptees
 
-from agent_aria.recherche import MOTS_VIDES, chercher, mots, ouvrir_base, requete_plein_texte
+from agent_aria.recherche import MOTS_VIDES, chercher, formes, mots, ouvrir_base, requete_plein_texte
 
 PROFONDEUR = 1000
 FINS = "issements issement ations ation ements ement euses euse eurs eur ees ee es er ez ent e s x".split()
@@ -31,21 +31,6 @@ def debuts_de_mots(texte: str) -> str:
         fin = next((f for f in FINS if mot.endswith(f) and len(mot) - len(f) >= 4), "")
         morceaux.append(f'"{mot[: len(mot) - len(fin)]}"*' if len(mot) > 4 else f'"{mot}"')
     return " OR ".join(dict.fromkeys(morceaux))
-
-
-def formes(mot: str) -> list[str]:
-    """Le mot, puis son autre nombre : « lapin » et « lapins », « cheval » et « chevaux », « tuyau » et « tuyaux »."""
-    if mot.isdigit():
-        return [mot]
-    if mot.endswith(("eaux", "yaux")):
-        return [mot, mot[:-1]]
-    if mot.endswith("aux"):
-        return [mot, mot[:-3] + "al"]
-    if mot.endswith("al"):
-        return [mot, mot[:-2] + "aux"]
-    if mot[-1] in "sx":
-        return [mot, mot[:-1]] if len(mot) > 3 else [mot]
-    return [mot, mot + ("x" if mot.endswith(("au", "eu")) else "s")]
 
 
 def singulier_et_pluriel(texte: str) -> str:

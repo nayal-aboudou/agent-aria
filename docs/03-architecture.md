@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.10 · État : ajout à valider · 28/12/2026
+`DOC-03` · Version 1.11 · État : ajout à valider · 28/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -155,6 +155,7 @@ erDiagram
 | `compter` | filtres, et regroupement choisi dans une liste fermée | total, détail par groupe, et fiches où le champ est vide | aucune colonne hors liste, 30 groupes au plus |
 
 Une erreur d'outil revient au modèle sous forme de message clair, pour qu'il puisse corriger sa demande. Elle n'arrête pas l'agent.
+Si un mot cherché n'est dans aucune fiche mais que son pluriel ou son singulier existe, l'outil le dit ([ADR-0011](decisions/0011-autre-nombre-signale.md)).
 
 **Filtres de `compter` :** années, pays, département, commune, type d'accident, type d'événement, cause, conséquence.
 

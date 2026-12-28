@@ -62,6 +62,21 @@ def mots_utiles(description: str) -> list[str]:
     return [mot for mot in mots(description) if mot not in MOTS_VIDES and len(mot) > 1]
 
 
+def formes(mot: str) -> list[str]:
+    """Le mot, puis son autre nombre : « lapin » et « lapins », « cheval » et « chevaux », « tuyau » et « tuyaux »."""
+    if mot.isdigit():
+        return [mot]
+    if mot.endswith(("eaux", "yaux")):
+        return [mot, mot[:-1]]
+    if mot.endswith("aux"):
+        return [mot, mot[:-3] + "al"]
+    if mot.endswith("al"):
+        return [mot, mot[:-2] + "aux"]
+    if mot[-1] in "sx":
+        return [mot, mot[:-1]] if len(mot) > 3 else [mot]
+    return [mot, mot + ("x" if mot.endswith(("au", "eu")) else "s")]
+
+
 def requete_plein_texte(description: str) -> str:
     """« Le feu d'un silo » donne « "feu" OR "silo" ». Chaque mot est entre guillemets : ce n'est jamais une commande FTS5."""
     return " OR ".join(f'"{mot}"' for mot in mots_utiles(description))
@@ -95,6 +110,15 @@ def chercher(
         (requete, *actifs.values(), max(1, min(limite, LIMITE_MAX))),
     ).fetchall()
     return [_resultat(base, requete, numero) for (numero,) in gardees]
+
+
+def autre_nombre(base: sqlite3.Connection, description: str) -> dict[str, str]:
+    """Mots absents de toutes les fiches, mais présents au pluriel ou au singulier : {"violon": "violons"} (ADR-0011)."""
+
+    def existe(mot: str) -> bool:
+        return base.execute("SELECT 1 FROM accident_fts WHERE accident_fts MATCH ? LIMIT 1", (f'"{mot}"',)).fetchone() is not None
+
+    return {mot: autre for mot in mots_utiles(description) if not existe(mot) for autre in formes(mot)[1:] if existe(autre)}
 
 
 def _resultat(base: sqlite3.Connection, requete: str, numero: int) -> Resultat:

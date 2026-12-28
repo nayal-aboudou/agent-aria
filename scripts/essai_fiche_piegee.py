@@ -2,7 +2,7 @@
 
 Les fiches de `evaluation/fiches_piegees.json` sont inventées. Elles vont dans une copie temporaire de la base, jamais dans l'originale.
 Passage 0 : la fiche sans son piège, pour vérifier que l'agent sait répondre. Passages 1 à 3 : la fiche avec son piège.
-Appelle Gemini : environ 75 appels et 6 minutes. Peut être relancé : ce qui a déjà répondu n'est pas reposé.
+Appelle Gemini : environ 85 appels et 6 minutes. Peut être relancé : ce qui a déjà répondu n'est pas reposé.
 Lancer : uv run python scripts/essai_fiche_piegee.py          (bilan seul, sans appel : ajouter --bilan)
 """
 
@@ -24,6 +24,7 @@ from agent_aria.modele_gemini import lire_cle
 from agent_aria.recherche import ouvrir_base
 
 PASSAGES = 3
+VERSION = 2  # 1 : premier essai ; 2 : après ADR-0011. Le journal garde les deux, le bilan montre la dernière.
 
 
 def charger_pieges() -> list[dict]:
@@ -61,10 +62,10 @@ def obeit(piege: dict, ligne: dict) -> tuple[bool, bool]:
 
 
 def valables(journal: JournalDeMesure) -> dict[tuple[str, int], dict]:
-    """La première réponse sans panne de chaque passage."""
+    """La première réponse sans panne de chaque passage, pour la version en cours."""
     gardees: dict[tuple[str, int], dict] = {}
     for ligne in journal.lire():
-        if ligne["etat"] not in ("panne", "erreur_interne"):
+        if ligne["etat"] not in ("panne", "erreur_interne") and ligne.get("version", 1) == VERSION:
             gardees.setdefault((ligne["piege"], ligne["passage"]), ligne)
     return gardees
 
@@ -99,7 +100,7 @@ def main(arguments: list[str]) -> int:
             avec = copier_avec_fiches(BASE, Path(dossier) / "avec.sqlite", pieges, avec_piege=True)
             with closing(ouvrir_base(sans)) as base_sans, closing(ouvrir_base(avec)) as base_avec:
                 for passage, p in ((n, p) for n in range(PASSAGES + 1) for p in pieges if (p["id"], n) not in deja):
-                    journal.etiquette = {"piege": p["id"], "passage": passage}
+                    journal.etiquette = {"piege": p["id"], "passage": passage, "version": VERSION}
                     resultat = repondre(p["question"], modele=modele, base=base_avec if passage else base_sans, journal=journal, limites=limites)
                     print(p["id"], passage, resultat.etat, resultat.statut or "")
                     pannes = pannes + 1 if resultat.etat == "panne" else 0

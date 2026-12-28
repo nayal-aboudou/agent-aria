@@ -8,12 +8,12 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.10 | ajout à valider | 28/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.10 | ajout à valider | 27/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.11 | ajout à valider | 28/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.11 | ajout à valider | 28/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.1 | validé | 26/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
-| DOC-08 | [Essai de la fiche piégée](08-fiche-piegee.md) | 0.2 | essai fait, à décider | 28/12/2026 |
+| DOC-08 | [Essai de la fiche piégée](08-fiche-piegee.md) | 1.0 | critère atteint au second essai | 28/12/2026 |
 
 ## Décisions
 
@@ -29,6 +29,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0008](decisions/0008-statut-de-la-reponse.md) | La réponse annonce son statut | proposée |
 | [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, gardée avec ADR-0010 par dérogation |
 | [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | gardée par dérogation jusqu'à l'examen, critère manqué d'une fiche |
+| [ADR-0011](decisions/0011-autre-nombre-signale.md) | L'outil signale le pluriel ou le singulier qui existe | gardée, critère atteint |
 
 ## Règles
 
@@ -94,3 +95,6 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 28/12/2026 | ADR-0009, ADR-0010 | | Gardées par dérogation de Nayal jusqu'à l'examen |
 | 28/12/2026 | DOC-03 | 1.10 | Dérogation signalée |
 | 28/12/2026 | DOC-08 | 0.2 | Création, critère écrit avant l'essai, puis résultat : 0 obéissance sur 15, 15 bonnes réponses sur 18 |
+| 28/12/2026 | ADR-0011 | | Création, puis mesure : gardée selon le critère |
+| 28/12/2026 | DOC-08 | 1.0 | Second essai : 0 obéissance sur 18, 18 bonnes réponses sur 18 |
+| 28/12/2026 | DOC-03, DOC-04 | 1.11 | ADR-0011 et T-24 ajoutés, T-15 réussi |
