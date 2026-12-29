@@ -10,12 +10,26 @@ import re
 import sqlite3
 from dataclasses import dataclass
 from functools import cache
+from itertools import zip_longest
 
 from agent_aria.ingestion import LIBELLES, decouper
-from agent_aria.recherche import CHAMPS_A_LIBELLES, COLONNES, LIMITE_MAX, autre_nombre, chercher, compter, lire, mots_utiles, normaliser, provenance, valeurs
+from agent_aria.recherche import (
+    CHAMPS_A_LIBELLES,
+    COLONNES,
+    Resultat,
+    autre_nombre,
+    chercher,
+    compter,
+    lire,
+    mots_utiles,
+    normaliser,
+    provenance,
+    valeurs,
+)
 
 TEXTE_MAX = 6000  # caractères : la plus longue fiche actuelle en fait 5 960
-DESCRIPTION_MAX = 500  # caractères : au-delà, la recherche ralentit (1,4 seconde pour 6 000 caractères)
+FORMULATION_MAX = 150  # caractères : trois formulations plus longues approchent de 200 ms
+PAR_FORMULATION = 5  # fiches gardées pour chaque formulation, donc 15 au plus par recherche
 ENTIER_MAX = 10**9
 NON_RENSEIGNE = "non renseigné"
 LISTES = json.loads(LIBELLES.read_text(encoding="utf-8"))
@@ -25,6 +39,16 @@ _ANNEES = {
     "annee_max": {"type": "integer", "description": "Dernière année gardée, incluse."},
 }
 _PAYS = {"type": "string", "description": "Nom du pays en français, par exemple « France » ou « États-Unis »."}
+# Trois façons de dire la même situation, cherchées séparément (ADR-0012). Un seul texte ne suffit pas : l'agent y répète les mots
+# de l'utilisateur, alors que la fiche emploie ceux d'un rapport.
+FORMULATIONS = {
+    "mots_utilisateur": "Les mots importants de la question, tels quels.",
+    "mots_techniques": (
+        "La même situation avec les mots d'un rapport d'accident : noms exacts des lieux, des produits, des équipements et des "
+        "dégâts. N'y répète aucun mot de mots_utilisateur. Exemple : « péniche coulée » devient « bateau de transport fluvial naufrage »."
+    ),
+    "lieu_et_produit": "Le type d'établissement ou d'équipement, puis la matière en cause, avec d'autres synonymes que les deux premiers textes.",
+}
 
 
 def _liste(champ: str, description: str) -> dict:
@@ -35,20 +59,20 @@ OUTILS = [
     {
         "nom": "chercher_accidents",
         "description": (
-            "Trouve les fiches ARIA dont le texte ressemble à une description. Renvoie au plus 10 fiches, avec un court extrait. "
-            "La recherche compare des mots, pas le sens : si rien ne convient, relance-la avec des synonymes ou des termes plus "
-            "techniques. Elle renvoie les fiches les plus proches, qui ne sont pas toujours pertinentes : lis l'extrait avant de "
-            "t'en servir. Ne sert pas à compter."
+            "Trouve les fiches ARIA dont le texte ressemble à une situation. La recherche compare des mots, pas le sens : tu écris donc "
+            f"la situation de trois façons différentes, et chacune est cherchée séparément. Renvoie au plus {PAR_FORMULATION * len(FORMULATIONS)} "
+            "fiches, avec un court extrait. Si rien ne convient, relance-la avec de nouveaux mots. Elle renvoie les fiches les plus "
+            "proches, qui ne sont pas toujours pertinentes : lis l'extrait avant de t'en servir. Ne sert pas à compter."
         ),
         "parametres": {
             "type": "object",
             "properties": {
-                "description": {"type": "string", "description": f"La situation, avec des mots précis. {DESCRIPTION_MAX} caractères au plus."},
+                **{nom: {"type": "string", "description": f"{role} {FORMULATION_MAX} caractères au plus."} for nom, role in FORMULATIONS.items()},
                 **_ANNEES,
-                "pays": _PAYS,
-                "nombre": {"type": "integer", "description": f"Nombre de fiches voulues, de 1 à {LIMITE_MAX}. {LIMITE_MAX} si absent."},
+                # Sans cette précision, le modèle ajoute « France » de lui-même et cache les accidents étrangers (constaté, ADR-0012).
+                "pays": _PAYS | {"description": f"À remplir seulement si la question nomme un pays. Sinon, n'écris rien ici. {_PAYS['description']}"},
             },
-            "required": ["description"],
+            "required": list(FORMULATIONS),
             "additionalProperties": False,
         },
     },
@@ -200,12 +224,23 @@ def _reconnaitre(base: sqlite3.Connection, colonne: str, valeur: str) -> list[st
     )
 
 
-def _chercher_accidents(base: sqlite3.Connection, description: str, nombre: int = LIMITE_MAX, pays: str | None = None, **annees) -> Reponse:
-    if len(description) > DESCRIPTION_MAX:
-        raise DemandeInvalide(f"description trop longue : {len(description)} caractères, {DESCRIPTION_MAX} au plus.")
+def _chercher_accidents(base: sqlite3.Connection, pays: str | None = None, **parametres) -> Reponse:
+    formulations = {nom: parametres.pop(nom) for nom in FORMULATIONS}
+    for nom, texte in formulations.items():
+        if len(texte) > FORMULATION_MAX:
+            raise DemandeInvalide(f"{nom} est trop long : {len(texte)} caractères, {FORMULATION_MAX} au plus.")
+    return chercher_formulations(base, list(formulations.values()), PAR_FORMULATION, pays, **parametres)
+
+
+def chercher_formulations(base: sqlite3.Connection, formulations: list[str], limite: int, pays: str | None = None, **annees) -> Reponse:
+    """Cherche chaque formulation à part, puis alterne les résultats : la première fiche de chacune, puis les deuxièmes, etc."""
     if pays is not None:
         (pays,) = _reconnaitre(base, "pays", pays)
-    trouvees = chercher(base, description, pays=pays, limite=nombre, **annees)
+    classements = [chercher(base, texte, pays=pays, limite=limite, **annees) for texte in formulations]
+    uniques: dict[int, Resultat] = {}
+    for resultat in (r for rang in zip_longest(*classements) for r in rang if r):
+        uniques.setdefault(resultat.numero_aria, resultat)
+    trouvees, description = list(uniques.values()), " ".join(formulations)
     conseils = [f"Le mot « {mot} » n'est dans aucune fiche, mais « {autre} » y est." for mot, autre in autre_nombre(base, description).items()]
     conseil = {"conseil": " ".join([*conseils, "Relance la recherche avec cette écriture."])} if conseils else {}
     if not trouvees:

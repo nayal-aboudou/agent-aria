@@ -5,7 +5,7 @@ import sqlite3
 from contextlib import closing
 
 import pytest
-from verifier_questions import charger_descriptions, charger_questions, fiches_acceptees, verifier, verifier_descriptions
+from verifier_questions import charger_descriptions, charger_nouvelles, charger_questions, fiches_acceptees, verifier, verifier_descriptions
 
 from agent_aria.ingestion import BASE
 
@@ -57,7 +57,7 @@ def test_une_fiche_du_reglage_ne_revient_pas_dans_l_examen(base):
 
 
 def test_les_descriptions_de_recherche_sont_justes(base):
-    assert verifier_descriptions(charger_descriptions(), charger_questions(), base) == []
+    assert verifier_descriptions(charger_descriptions() + charger_nouvelles(), charger_questions(), base) == []
 
 
 @pytest.mark.parametrize("numero, message", [(70123, "absente de la base"), (15598, "déjà utilisée"), (24846, "deux descriptions")])

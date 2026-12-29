@@ -1,4 +1,4 @@
-"""Contrôle les 45 questions d'évaluation et les 24 descriptions de recherche contre la base.
+"""Contrôle les 45 questions d'évaluation et les 54 descriptions de recherche contre la base.
 
 Écrit ensuite la version lisible, `evaluation/questions.md`.
 
@@ -83,6 +83,11 @@ def charger_descriptions() -> list[dict]:
     return json.loads((DOSSIER / "recherche.json").read_text(encoding="utf-8"))
 
 
+def charger_nouvelles() -> list[dict]:
+    """Les 30 descriptions d'ADR-0012, écrites après l'examen. Elles ne servent qu'à une seule mesure."""
+    return json.loads((DOSSIER / "recherche_nouvelle.json").read_text(encoding="utf-8"))
+
+
 def verifier_descriptions(descriptions: list[dict], lots: dict[str, list[dict]], base: sqlite3.Connection) -> list[str]:
     """Chaque description vise une fiche qui existe, une seule fois, et qui ne sert à aucune des 45 questions."""
     prises = {n for questions in lots.values() for q in questions for n in fiches_concernees(q, base)}
@@ -97,7 +102,7 @@ def verifier_descriptions(descriptions: list[dict], lots: dict[str, list[dict]],
     return erreurs
 
 
-def version_lisible(lots: dict[str, list[dict]], descriptions: list[dict], base: sqlite3.Connection) -> str:
+def version_lisible(lots: dict[str, list[dict]], descriptions: list[dict], nouvelles: list[dict], base: sqlite3.Connection) -> str:
     morceaux = ["# Questions d'évaluation", "", "Fichier écrit par `scripts/verifier_questions.py`. Ne pas le modifier à la main."]
     for lot, nom in (("reglage", "Réglage : 15 questions"), ("examen", "Examen : 30 questions, une seule fois")):
         morceaux += ["", f"## {nom}"]
@@ -107,22 +112,26 @@ def version_lisible(lots: dict[str, list[dict]], descriptions: list[dict], base:
                 fiches = fiches_acceptees(q, base)
                 visees = ", ".join(map(str, fiches)) if len(fiches) <= 4 else f"une parmi {len(fiches)}"
                 morceaux.append(f"| {q['id']} | {q['question']} | {q['attendu']} | {visees} |")
-    morceaux += ["", "## Recherche seule : 24 descriptions avec d'autres mots que la fiche", "", "| N° | Description | Fiche |", "|---|---|---|"]
-    morceaux += [f"| {d['id']} | {d['question']} | {', '.join(map(str, d['fiches']))} |" for d in descriptions]
+    for titre, lot in (
+        ("Recherche seule : 24 descriptions avec d'autres mots que la fiche", descriptions),
+        ("Recherche améliorée (ADR-0012) : 30 nouvelles descriptions, une seule mesure", nouvelles),
+    ):
+        morceaux += ["", f"## {titre}", "", "| N° | Description | Fiche |", "|---|---|---|"]
+        morceaux += [f"| {d['id']} | {d['question']} | {', '.join(map(str, d['fiches']))} |" for d in lot]
     return "\n".join(morceaux) + "\n"
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    lots, descriptions = charger_questions(), charger_descriptions()
+    lots, descriptions, nouvelles = charger_questions(), charger_descriptions(), charger_nouvelles()
     with closing(sqlite3.connect(f"{BASE.as_uri()}?mode=ro", uri=True)) as base:
-        erreurs = verifier(lots, base) + verifier_descriptions(descriptions, lots, base)
+        erreurs = verifier(lots, base) + verifier_descriptions(descriptions + nouvelles, lots, base)
         for erreur in erreurs:
             print("ERREUR", erreur)
         if erreurs:
             return 1
-        (DOSSIER / "questions.md").write_text(version_lisible(lots, descriptions, base), encoding="utf-8", newline="\n")
-    print(f"OK : {sum(map(len, lots.values()))} questions et {len(descriptions)} descriptions contrôlées dans la base")
+        (DOSSIER / "questions.md").write_text(version_lisible(lots, descriptions, nouvelles, base), encoding="utf-8", newline="\n")
+    print(f"OK : {sum(map(len, lots.values()))} questions et {len(descriptions + nouvelles)} descriptions contrôlées dans la base")
     return 0
 
 

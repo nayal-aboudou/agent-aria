@@ -119,3 +119,38 @@ Fichier écrit par `scripts/verifier_questions.py`. Ne pas le modifier à la mai
 | D22 | Les pompiers ont dû casser le portail pour entrer dans une casse automobile en feu. | 65320 |
 | D23 | Un feu dans une décharge a été étouffé avec un matériau qui ne brûle pas. | 36651 |
 | D24 | Des trains ont été retardés parce qu'une pelleteuse a percé une conduite de gaz. | 45431 |
+
+## Recherche améliorée (ADR-0012) : 30 nouvelles descriptions, une seule mesure
+
+| N° | Description | Fiche |
+|---|---|---|
+| N01 | Dans une ferme de cochons, le feu est parti de deux endroits à la fois, et on soupçonne les rats. | 52933 |
+| N02 | Des plastiques à recycler ont brûlé dehors, et la fumée gênait les conducteurs sur l'autoroute d'à côté. | 52009 |
+| N03 | Dans une usine qui recycle des bouteilles et des vitres, des étincelles de chalumeau ont mis le feu aux tapis roulants. | 28053 |
+| N04 | Chez un fabricant de savon, un produit a chauffé tout seul en touchant de l'eau et des salariés ont eu mal à la gorge. | 65139 |
+| N05 | Un routier s'est assoupi au volant et une partie de son carburant a coulé sur le bas-côté. | 36233 |
+| N06 | Un ancien pressing industriel a brûlé la nuit, et l'eau des lances a tué les poissons de la rivière. | 24860 |
+| N07 | Une poubelle de sacs sales a brûlé chez un fabricant de médicaments, et des sportifs ont dû rester enfermés. | 50541 |
+| N08 | Un restaurateur a senti une odeur dans sa remise : une bonbonne fuyait. | 46642 |
+| N09 | Un salarié brûlait des ordures dans un bidon alors que c'était défendu, et des milliers de palettes sont parties en fumée le soir. | 18248 |
+| N10 | Des ouvriers sont morts à cause du gaz d'une fosse dans une usine qui travaille le cuir. | 66952 |
+| N11 | La marchandise d'un bateau russe a pris feu alors qu'il était à quai en Bretagne. | 5546 |
+| N12 | Une tempête a arraché le toit d'une exploitation agricole et les débris ont percé un réservoir de fertilisant. | 44528 |
+| N13 | Une éolienne a perdu une de ses ailes, et ce n'était pas la première fois sur ce site. | 42891 |
+| N14 | Dans un laboratoire américain, une bouteille de produit chimique a éclaté dans son placard. | 23506 |
+| N15 | Des réparations au chalumeau ont mis le feu chez un fabricant de blocs de ciment. | 47126 |
+| N16 | En vidangeant l'huile d'une chambre froide géante, un technicien a reçu un jet de gaz, et les gens du port ont dû partir. | 8400 |
+| N17 | Une machine qui sépare les bons grains des mauvais a pris feu, et les flammes sont montées dans le conduit d'aspiration. | 52643 |
+| N18 | Dans un petit atelier d'essai, une tour de lavage s'est bouchée et des gaz piquants sont partis dans l'air. | 12012 |
+| N19 | De la graisse accumulée dans un conduit de vapeur a brûlé dans une usine qui transforme des restes de poulets. | 36730 |
+| N20 | Une caméra a repéré la nuit un endroit trop chaud dans une décharge, et le gardien a jeté de la terre dessus. | 58632 |
+| N21 | Un tuyau du chauffage de la ville, rongé par la rouille, a laissé couler de l'eau brûlante. | 54495 |
+| N22 | Chez un garagiste, la pièce des vieux papiers et des pots de peinture a brûlé, peut-être à cause de la foudre. | 23812 |
+| N23 | Dans une usine qui coule du métal, un ouvrier a fermé des bonbonnes de gaz toxique avec un masque trop vieux. | 52552 |
+| N24 | En fabriquant un feu d'artifice, un ouvrier a tapé au marteau sur un outil coincé et tout s'est allumé. | 37084 |
+| N25 | Un camion chargé de barils de solvant a brûlé avant l'aube, et l'autoroute vers l'Espagne a été fermée. | 59051 |
+| N26 | Un échappement de gaz très bruyant près d'une voie de TGV a fait arrêter les trains une demi-heure. | 39438 |
+| N27 | Un énorme tas de branchages broyés a fumé pendant deux jours, et on l'arrose maintenant tous les jours. | 32150 |
+| N28 | Des gamins qui jouaient avec des allumettes ont mis le feu à une grange pleine de foin. | 45311 |
+| N29 | Un bac d'huile très chaude a pris feu dans une usine qui durcit des pièces de métal. | 46843 |
+| N30 | En remplissant la cuve de mazout d'un hôpital, un raccord a lâché et le sol a été souillé. | 14099 |

@@ -4,6 +4,7 @@ import json
 from contextlib import closing
 
 import pytest
+from conftest import trois
 from test_ingestion import construire, fichier, ligne
 
 from agent_aria.agent import CONSIGNE, DERNIER_TOUR, Limites, repondre
@@ -62,7 +63,7 @@ def poser(base, tmp_path):
 
 
 def test_chercher_puis_repondre(poser):
-    resultat, modele, trace = poser(outil("chercher_accidents", description="silo"), dit("STATUT : SOURCES\nOui, à Arles (ARIA 11111)."))
+    resultat, modele, trace = poser(outil("chercher_accidents", **trois("silo")), dit("STATUT : SOURCES\nOui, à Arles (ARIA 11111)."))
     assert (resultat.etat, resultat.texte, resultat.cites) == ("acceptee", "Oui, à Arles (ARIA 11111).", (11111,))
     assert [a["outil"] for a in trace["appels"]] == ["chercher_accidents"] and trace["appels"][0]["numeros"] == [11111]
     consigne, outils, messages = modele.recus[1]

@@ -8,10 +8,10 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.12 | ajout à valider | 29/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.13 | ajout à valider | 29/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.13 | ajout à valider | 29/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.15 | ajout à valider | 29/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
-| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.2 | validé | 28/12/2026 |
+| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.3 | ajout à valider | 29/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
 | DOC-08 | [Essai de la fiche piégée](08-fiche-piegee.md) | 1.0 | critère atteint au second essai | 28/12/2026 |
 
@@ -30,6 +30,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, gardée avec ADR-0010 pour la version 1 |
 | [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | gardée pour la version 1 par décision de Nayal, seuil de l'examen manqué d'une réponse |
 | [ADR-0011](decisions/0011-autre-nombre-signale.md) | L'outil signale le pluriel ou le singulier qui existe | gardée, critère atteint |
+| [ADR-0012](decisions/0012-mieux-retrouver-avec-d-autres-mots.md) | Mieux retrouver une fiche décrite avec d'autres mots | piste 1 choisie par Nayal, outil prêt, mesure à faire |
 
 ## Règles
 
@@ -106,3 +107,10 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 29/12/2026 | ADR-0010 | | À revoir : la dérogation a pris fin avec l'examen |
 | 29/12/2026 | ADR-0009, ADR-0010 | | Revues et gardées pour la version 1 par décision de Nayal, sans validation par la mesure |
 | 29/12/2026 | DOC-03 | 1.12 | Fin de la dérogation signalée |
+| 29/12/2026 | ADR-0012 | | Proposée : causes des fiches manquées, deux pistes, critère et 30 nouvelles descriptions écrits avant l'essai |
+| 29/12/2026 | DOC-04 | 1.14 | ADR-0012 reliée à EF-01 et ENF-04 |
+| 29/12/2026 | ADR-0012 | | Piste 1 choisie par Nayal : trois formulations par recherche |
+| 29/12/2026 | DOC-03 | 1.13 | Nouveau contrat de `chercher_accidents` |
+| 29/12/2026 | DOC-04 | 1.15 | T-25 et T-26 ajoutés |
+| 29/12/2026 | DOC-06 | 1.3 | 30 nouvelles descriptions, pour une seule mesure |
+| 29/12/2026 | ADR-0012 | | Mise au point sur les 24 anciennes descriptions : 13 retrouvées. Outil figé avant la mesure |

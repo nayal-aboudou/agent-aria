@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-`DOC-06` · Version 1.2 · État : validé · 28/12/2026
+`DOC-06` · Version 1.3 · État : ajout à valider · 29/12/2026
 
 Les questions et les réponses attendues sont dans [questions.md](../evaluation/questions.md).
 
@@ -13,6 +13,9 @@ Si on réglait l'agent sur l'examen, la note mesurerait notre patience, pas la q
 
 **Un troisième lot, pour la recherche seule :** 24 descriptions écrites avec d'autres mots que la fiche visée. Elles servent au réglage. Aucune
 n'utilise une fiche des 45 questions. Résultats dans [DOC-07](07-recherche.md).
+
+**Un quatrième lot, après l'examen :** 30 nouvelles descriptions, tirées au sort et utilisées une seule fois, pour mesurer
+[ADR-0012](decisions/0012-mieux-retrouver-avec-d-autres-mots.md). La mise au point se fait sur les 24 anciennes. L'examen ne sert à rien de tout cela.
 
 ## 2. Comment les questions ont été choisies
 
