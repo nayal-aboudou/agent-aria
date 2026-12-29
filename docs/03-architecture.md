@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.11 · État : ajout à valider · 28/12/2026
+`DOC-03` · Version 1.12 · État : ajout à valider · 29/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -211,7 +211,7 @@ La réponse commence par un statut, `SOURCES`, `COMPTAGE` ou `REFUS`, que les ga
 Au dernier tour, les outils sont interdits : l'agent répond avec ce qu'il a vu, ou dit qu'il n'a pas trouvé
 ([ADR-0009](decisions/0009-reponse-au-dernier-tour.md)). Le texte d'un refus est écrit par le programme, à partir des appels d'outils : il
 n'affirme une absence que si un outil l'a vérifiée ([ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md)). Les deux sont gardés
-par dérogation jusqu'à l'examen de l'étape 6 : une condition sur cinq est manquée.
+pour la version 1 par décision de Nayal, même si l'examen a manqué son seuil d'une réponse : 23 sur 30 pour 24 demandées.
 
 L'historique ne fait que s'allonger : une correction s'ajoute à la suite, on ne réécrit jamais un message passé.
 

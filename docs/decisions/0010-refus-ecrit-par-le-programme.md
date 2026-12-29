@@ -1,6 +1,6 @@
 # ADR-0010 : le programme écrit le texte des refus
 
-État : à revoir, la dérogation a pris fin avec l'examen · 29/12/2026 · Exigences : EF-05, ENF-01
+État : gardée pour la version 1 par décision de Nayal, seuil de l'examen manqué d'une réponse · 29/12/2026 · Exigences : EF-05, ENF-01
 
 ## Contexte
 
@@ -96,6 +96,21 @@ gardé quand même, à titre provisoire : c'est une exception assumée, pas une 
 
 Les deux seuils devaient être tenus : le changement n'est pas validé, et le choix est à revoir. Le détail est dans le
 [rapport](../../evaluation/rapport_examen.md).
+
+## Décision de Nayal, le 29/12/2026 : gardée pour la version 1
+
+**Le changement est gardé, même si le seuil de 24 est manqué d'une réponse.** Ce n'est pas une validation par la mesure : c'est un choix, et le
+seuil ne change pas après coup.
+
+- **Les refus attendus sont corrects :** 5 sur 5. [constaté]
+- **Un refus à tort reste prudent :** en E04 et E11, la base permettait de répondre. L'agent n'a pas dit qu'elle ne contient rien, il a écrit que
+  la fiche existe peut-être sous d'autres mots. [constaté]
+- **Les erreurs viennent surtout de la recherche :** dans 5 des 7 réponses fausses (E01, E04, E09, E11, E12), la bonne fiche n'a jamais été ouverte.
+  [constaté]
+- **Ce que l'examen ne dit pas :** si ce changement fait trouver moins souvent la bonne fiche, 8 fois à la mesure du 28/12, contre 13 à celle
+  du 27/12. L'ancienne version n'a pas passé l'examen, donc rien ne permet de comparer.
+
+Pour la suite, la recherche s'améliore avec les questions de réglage ou de nouvelles descriptions, jamais avec les 30 questions d'examen.
 
 ## Options écartées
 
