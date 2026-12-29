@@ -1,6 +1,6 @@
 # ADR-0010 : le programme écrit le texte des refus
 
-État : gardée par dérogation, critère manqué d'une fiche · 28/12/2026 · Exigences : EF-05, ENF-01
+État : à revoir, la dérogation a pris fin avec l'examen · 29/12/2026 · Exigences : EF-05, ENF-01
 
 ## Contexte
 
@@ -86,6 +86,16 @@ gardé quand même, à titre provisoire : c'est une exception assumée, pas une 
 - **Quand la dérogation prend fin :** à l'examen de l'étape 6, avec les seuils déjà fixés dans [DOC-01](../01-cadrage.md) : 24 bonnes réponses sur 30
   et 4 refus corrects sur 5. S'ils sont tenus, le changement est validé. Sinon, le résultat est publié tel quel et ce choix est revu.
 - **D08 et R04 ne sont pas tranchées :** leur note ne change le résultat d'aucune condition.
+
+## Résultat de l'examen, le 29/12/2026
+
+| | Il faut | Obtenu | |
+|---|---|---|---|
+| Bonnes réponses | 24 sur 30 | 23 | **manqué** |
+| Refus corrects | 4 sur 5 | 5 | rempli |
+
+Les deux seuils devaient être tenus : le changement n'est pas validé, et le choix est à revoir. Le détail est dans le
+[rapport](../../evaluation/rapport_examen.md).
 
 ## Options écartées
 

@@ -1,0 +1,22 @@
+{
+  "E01": {"juste": false, "raison": "autre accident (46511) : la cuve n'y éclate pas, et la réponse ne parle d'aucune neutralisation"},
+  "E02": {"juste": true, "raison": "étiquetage amélioré et test avant remplissage, comme dans la fiche 19228"},
+  "E03": {"juste": true, "raison": "cuve de stéarine et chemins de câbles, comme dans la fiche 43514"},
+  "E05": {"juste": true, "raison": "100 m³ de lisier et ruisseau pollué, comme dans la fiche 63517"},
+  "E06": {"juste": true, "raison": "les fiches 63192, 64214 et 57961 ne sont pas dans la liste prévue, mais racontent bien un feu de batterie en centre de tri ; tranché par Nayal"},
+  "E07": {"juste": false, "raison": "la fiche dit que les joints « auraient » été abîmés, la réponse l'affirme comme un fait ; tranché par Nayal"},
+  "E08": {"juste": true, "raison": "faits exacts pour la fiche 50040 ; la fiche 60340, citée en plus, raconte aussi un cas semblable"},
+  "E09": {"juste": false, "raison": "la fiche 8292 ne correspond pas : aucun wagon n'y heurte un train, et la réponse le reconnaît"},
+  "E10": {"juste": true, "raison": "2 400 habitants de Casselton, comme dans la fiche 44737"},
+  "E12": {"juste": false, "raison": "la réponse dit que rien ne le confirme, alors que quatre fiches le montrent"},
+  "E15": {"juste": false, "raison": "cause et nombre exacts, mais la réponse attendue demande de préciser que 29 172 fiches seulement ont une cause"},
+  "E16": {"juste": true, "raison": "106 est exact ; 13 est le numéro du département"},
+  "E20": {"juste": true, "raison": "118 est exact ; 29 est le numéro du département"},
+  "E21": {"juste": true, "raison": "les deux volumes sont exacts, et « se serait assoupi » reste une hypothèse"},
+  "E22": {"juste": true, "raison": "pH de 14, basique, et 5 heures de perturbation, comme dans la fiche 29072"},
+  "E23": {"juste": true, "raison": "aucune fuite relevée malgré l'odeur, comme dans la fiche 44836"},
+  "E24": {"juste": true, "raison": "la réponse dit que le lien n'est pas démontré, comme la fiche 46267"},
+  "E25": {"juste": true, "raison": "travaux pour le premier désordre seulement, les autres surveillés, comme dans la fiche 58891"},
+  "E26": {"juste": true, "raison": "20 accidents mortels est exact, et la réponse dit ne pas avoir le total des morts, sans l'inventer ; tranché par Nayal"},
+  "E29": {"juste": true, "raison": "la réponse dit que la fiche ne mentionne aucun blessé, et n'invente aucun nombre"}
+}

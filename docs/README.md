@@ -9,7 +9,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
 | DOC-03 | [Architecture](03-architecture.md) | 1.11 | ajout à valider | 28/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.12 | ajout à valider | 28/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.13 | ajout à valider | 29/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.2 | validé | 28/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
@@ -28,7 +28,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0007](decisions/0007-recherche-par-le-sens.md) | Pas de recherche par le sens dans la version 1 | écartée après essai |
 | [ADR-0008](decisions/0008-statut-de-la-reponse.md) | La réponse annonce son statut | proposée |
 | [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, gardée avec ADR-0010 par dérogation |
-| [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | gardée par dérogation jusqu'à l'examen, critère manqué d'une fiche |
+| [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | à revoir : la dérogation a pris fin avec l'examen, 23 sur 30 pour 24 demandées |
 | [ADR-0011](decisions/0011-autre-nombre-signale.md) | L'outil signale le pluriel ou le singulier qui existe | gardée, critère atteint |
 
 ## Règles
@@ -101,3 +101,6 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 28/12/2026 | ADR-0006 | | Validée : Gemini 3.5 Flash-Lite gratuit gardé, DeepSeek écarté car payant |
 | 28/12/2026 | DOC-06 | 1.2 | Déroulement de l'examen et règles de notation, validés par Nayal avant l'examen |
 | 28/12/2026 | DOC-04 | 1.12 | T-08 précisé : aucune question posée deux fois |
+| 29/12/2026 | Rapport de l'examen | | Examen passé une seule fois : 23 sur 30, objectif de 24 manqué ; 5 refus sur 5, 24 citations valides sur 24 |
+| 29/12/2026 | DOC-04 | 1.13 | T-08 réussi : rapport produit |
+| 29/12/2026 | ADR-0010 | | À revoir : la dérogation a pris fin avec l'examen |

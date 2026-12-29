@@ -2,7 +2,9 @@
 
 Un agent qui retrouve les leçons des accidents industriels passés, et cite ses sources.
 
-**Projet en cours.** La base et la boucle de l'agent sont prêtes. Un vrai modèle est branché et trois questions de réglage ont été essayées : aucun résultat n'est annoncé avant l'examen de l'étape 6.
+**Projet en cours.** L'examen a été passé une seule fois, le 29/12/2026 : **23 bonnes réponses sur 30, pour un objectif de 24**. L'objectif est manqué
+d'une réponse. Les 5 refus attendus sont corrects et les 24 citations sont valides. Le point faible : retrouver un accident décrit avec d'autres mots,
+6 fois sur 12. Le détail est dans le [rapport](evaluation/rapport_examen.md).
 
 | Étape | État |
 |---|---|
@@ -12,7 +14,9 @@ Un agent qui retrouve les leçons des accidents industriels passés, et cite ses
 | Recherche par mots, mesurée dans le [rapport](docs/07-recherche.md) | fait |
 | Trois outils pour l'agent : chercher, lire une fiche, compter | fait |
 | Boucle de l'agent, garde-fous et journal, testés avec un faux modèle | fait |
-| Agent avec un vrai modèle, examen, démonstration | à faire |
+| Agent avec un vrai modèle, mis au point sur les 15 questions de réglage | fait |
+| Examen de 30 questions, passé une seule fois | fait, objectif manqué d'une réponse |
+| Démonstration | à faire |
 
 ## Lancer
 
