@@ -9,7 +9,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
 | DOC-03 | [Architecture](03-architecture.md) | 1.14 | ajout à valider | 30/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.16 | ajout à valider | 30/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.17 | ajout à valider | 30/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.4 | ajout à valider | 30/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
@@ -118,3 +118,4 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 30/12/2026 | DOC-03 | 1.14 | `chercher_accidents` reprend le contrat de l'examen |
 | 30/12/2026 | DOC-04 | 1.16 | T-25 et T-26 retirés avec l'outil |
 | 30/12/2026 | DOC-06 | 1.4 | Les 30 nouvelles descriptions ont servi et ne serviront plus |
+| 30/12/2026 | DOC-04 | 1.17 | T-12 réussi : installation refaite dans un dossier vide avec le README complété |

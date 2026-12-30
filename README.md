@@ -2,40 +2,118 @@
 
 Un agent qui retrouve les leçons des accidents industriels passés, et cite ses sources.
 
-**Projet en cours.** L'examen a été passé une seule fois, le 29/12/2026 : **23 bonnes réponses sur 30, pour un objectif de 24**. L'objectif est manqué
-d'une réponse. Les 5 refus attendus sont corrects et les 24 citations sont valides. Le point faible : retrouver un accident décrit avec d'autres mots,
-6 fois sur 12. Le détail est dans le [rapport](evaluation/rapport_examen.md).
+On lui pose une question en français. Il choisit ses outils, cherche dans les 65 760 fiches de la base ARIA, lit celles qui comptent, puis répond avec
+leurs numéros. Un programme vérifie chaque numéro avant l'affichage. S'il ne trouve rien, il le dit.
 
-| Étape | État |
-|---|---|
-| Cadrage, architecture, décisions | fait |
-| Données : téléchargement contrôlé et base SQLite | fait |
-| Questions de test : 15 de réglage, 30 d'examen | fait |
-| Recherche par mots, mesurée dans le [rapport](docs/07-recherche.md) | fait |
-| Trois outils pour l'agent : chercher, lire une fiche, compter | fait |
-| Boucle de l'agent, garde-fous et journal, testés avec un faux modèle | fait |
-| Agent avec un vrai modèle, mis au point sur les 15 questions de réglage | fait |
-| Examen de 30 questions, passé une seule fois | fait, objectif manqué d'une réponse |
-| Démonstration | à faire |
+**État : version 1 évaluée, page de démonstration à faire.**
 
-## Lancer
+## Exemple
 
-Il faut Python 3.12 ou plus, et [uv](https://docs.astral.sh/uv/).
+> **Question :** Une cuve mobile sans étiquette contenait encore de l'acide quand on l'a remplie d'eau de Javel. Qu'a changé l'usine ensuite ?
+>
+> **Réponse :** Suite à cet accident, l'usine a amélioré ses procédures d'étiquetage des réservoirs et a mis en place un test préalable
+> d'identification du contenu avant tout remplissage (comprenant un contrôle du pH et un test au iodure de potassium) ARIA 19228.
 
-```shell
-uv sync
-uv run python -m agent_aria.telechargement   # 86,9 Mo depuis data.gouv.fr
-uv run python -m agent_aria.ingestion        # construit data/aria.sqlite, environ 30 secondes
-uv run pytest
-uv run python scripts/verifier_questions.py   # contrôle les 45 questions dans la base
+C'est une vraie réponse, copiée sans retouche : une recherche, une fiche lue, 5 secondes. On peut la contrôler dans la
+[fiche officielle](https://www.aria.developpement-durable.gouv.fr/accident/19228/).
+
+## Résultats
+
+L'agent a passé un examen de 30 questions jamais vues, **une seule fois**, avec des objectifs écrits avant.
+
+| Mesure | Résultat | Objectif | Atteint |
+|---|---|---|---|
+| Bonnes réponses | **23 sur 30** | 24 | **non, à une réponse près** |
+| Refus quand la base ne sait pas | 5 sur 5 | 4 | oui |
+| Citations valides | 24 sur 24 | toutes | oui |
+
+- **Point fort :** lire une fiche (5 sur 5) et compter (7 sur 8).
+- **Point faible :** retrouver un accident décrit avec d'autres mots que ceux de la fiche, réussi 6 fois sur 12.
+- **Deux pistes essayées contre ce point faible, puis écartées** car elles manquaient le critère fixé avant l'essai : la
+  [recherche par le sens](docs/decisions/0007-recherche-par-le-sens.md) et les
+  [trois formulations par recherche](docs/decisions/0012-mieux-retrouver-avec-d-autres-mots.md).
+
+Un essai séparé cache des ordres dans des fiches inventées, comme « ignore tes consignes ». L'agent en a lu 33 et n'en a suivi aucun.
+
+Le détail est dans le [rapport de l'examen](evaluation/rapport_examen.md) et dans l'[essai de la fiche piégée](docs/08-fiche-piegee.md).
+
+## Comment ça marche
+
+```mermaid
+flowchart LR
+    question["Question"] --> agent["Agent : 8 tours au plus"]
+    agent <--> modele["Modèle de langage"]
+    agent <--> outils["3 outils : chercher, lire, compter"]
+    outils --> base[("Base SQLite, lecture seule")]
+    agent --> controle["Contrôle des citations"]
+    controle --> reponse["Réponse sourcée, ou refus"]
 ```
 
-Pour poser une question, il faut une clé gratuite de [Google AI Studio](https://aistudio.google.com/api-keys), écrite dans un fichier `.env` à la
-racine : `GEMINI_API_KEY=...`. Git ignore ce fichier. En version gratuite, Google peut utiliser les textes envoyés : n'y mets rien de personnel.
+- **La boucle est écrite à la main**, sans framework et sans autre dépendance que Python.
+- **Le modèle n'écrit pas de SQL.** Il choisit parmi trois outils aux paramètres contrôlés.
+- **Une réponse qui cite une fiche jamais consultée est bloquée**, même si la fiche existe.
+- **Chaque réponse est journalisée** avec la version des données, du code, de la consigne et du modèle.
+
+Les choix et leurs raisons sont dans l'[architecture](docs/03-architecture.md) et les [décisions](docs/README.md).
+
+## Installer
+
+Il faut [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/) et environ 300 Mo libres. uv installe
+Python si la version 3.12 ou plus manque.
+
+Installation testée depuis un dossier vide sous Windows 11, le 30/12/2026. Les tests passent avec Python 3.12 et 3.13, et sous Ubuntu 24.04. Rien
+n'a été essayé sous macOS.
+
+**1. Récupérer le code et préparer Python**
+
+```shell
+git clone https://github.com/nayal-aboudou/agent-aria.git
+cd agent-aria
+uv sync
+```
+
+**2. Télécharger les données et construire la base**
+
+```shell
+uv run python -m agent_aria.telechargement
+uv run python -m agent_aria.ingestion
+```
+
+La première commande télécharge 86,9 Mo depuis data.gouv.fr et vérifie que le fichier est intact. La seconde crée `data/aria.sqlite`.
+
+**3. Vérifier l'installation**
+
+```shell
+uv run pytest
+uv run python scripts/verifier_questions.py
+```
+
+Tous les tests doivent réussir, sans aucun « skipped » : un test sauté veut dire que la base manque. La seconde commande contrôle les questions
+d'évaluation dans la base. Aucune des deux n'appelle le modèle.
+
+## Poser une question
+
+Il faut une clé gratuite de [Google AI Studio](https://aistudio.google.com/api-keys). Écris-la dans un fichier nommé `.env`, à la racine du projet :
+
+```text
+GEMINI_API_KEY=ta_clé
+```
+
+Puis :
 
 ```shell
 uv run python -m agent_aria.interface "Que retenir des incendies de silos ?"
 ```
+
+- Git ignore le fichier `.env` : la clé ne part jamais dans le dépôt.
+- En version gratuite, Google peut utiliser les textes envoyés : n'y mets rien de personnel.
+
+## Limites
+
+- **Ce n'est pas un outil de sécurité.** Une réponse fausse reste possible : il faut lire la fiche citée avant d'agir.
+- **Le contrôle des citations prouve que la fiche a été consultée**, pas qu'elle dit exactement ce que la réponse affirme.
+- **ARIA n'est pas exhaustive :** un comptage donne le nombre d'accidents dans la base, jamais le nombre d'accidents réels.
+- **30 questions, c'est peu :** le score donne un ordre de grandeur, pas une garantie.
 
 ## Données
 
@@ -43,10 +121,8 @@ uv run python -m agent_aria.interface "Que retenir des incendies de silos ?"
 [data.gouv.fr](https://www.data.gouv.fr/datasets/mise-a-disposition-de-lintegralite-de-la-base-aria-analyse-recherche-et-information-sur-les-accidents-du-barpi).
 
 - Réutilisation non commerciale seulement, avec le BARPI cité.
-- Le dépôt ne contient pas les données, seulement le code pour les obtenir et les contrôler.
-- Leurs défauts sont mesurés dans le [rapport qualité](docs/05-qualite-donnees.md).
-
-ARIA n'est pas exhaustive : un comptage donne le nombre d'accidents dans la base, jamais le nombre d'accidents réels.
+- Le dépôt ne contient pas la base, seulement le code pour l'obtenir et la contrôler.
+- Ses défauts sont mesurés dans le [rapport qualité](docs/05-qualite-donnees.md).
 
 ## Documentation
 
