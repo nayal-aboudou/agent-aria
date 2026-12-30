@@ -42,3 +42,11 @@ def test_sans_cle_ni_question(monkeypatch, capsys):
     monkeypatch.setattr(interface, "lire_cle", absente)
     assert interface.principal(["question"]) == 2 and "Aucune clé" in capsys.readouterr().out
     assert interface.principal([]) == 2 and "Usage" in capsys.readouterr().out
+
+
+def test_sans_base(poser, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(interface, "ouvrir_base", lambda: ouvrir_base(tmp_path / "absente.sqlite"))
+    assert poser() == 2
+    sortie = capsys.readouterr().out
+    assert "agent_aria.telechargement" in sortie and "agent_aria.ingestion" in sortie
+    assert not (tmp_path / "absente.sqlite").exists()

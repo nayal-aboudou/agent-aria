@@ -3,6 +3,7 @@
 Usage : python -m agent_aria.interface "Que retenir des incendies de silos ?"
 """
 
+import sqlite3
 import sys
 from contextlib import closing
 
@@ -10,6 +11,10 @@ from agent_aria.agent import repondre
 from agent_aria.journal import Journal
 from agent_aria.modele_gemini import CleAbsente, Gemini, lire_cle
 from agent_aria.recherche import lire, ouvrir_base
+
+BASE_ABSENTE = """La base est absente. Construis-la d'abord avec ces deux commandes :
+  uv run python -m agent_aria.telechargement
+  uv run python -m agent_aria.ingestion"""
 
 
 def principal(arguments: list[str]) -> int:
@@ -23,8 +28,13 @@ def principal(arguments: list[str]) -> int:
     except CleAbsente as absente:
         print(absente)
         return 2
+    try:
+        connexion = ouvrir_base()
+    except sqlite3.OperationalError:
+        print(BASE_ABSENTE)
+        return 2
     journal = Journal()
-    with closing(ouvrir_base()) as base:
+    with closing(connexion) as base:
         resultat = repondre(question, modele=modele, base=base, journal=journal)
         print(f"\n[{resultat.etat}{f', {resultat.statut}' if resultat.statut else ''}]\n\n{resultat.texte}\n")
         for numero in resultat.cites:
