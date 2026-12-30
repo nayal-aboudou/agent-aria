@@ -6,7 +6,6 @@ n'affirme une absence que si un outil l'a vérifiée (`constat`).
 
 import json
 
-from agent_aria.outils import FORMULATIONS
 from agent_aria.recherche import normaliser
 
 DEBUT = "Je n'ai pas trouvé de réponse à ta question dans la base ARIA."
@@ -30,9 +29,7 @@ def rediger(appels: list[dict]) -> str:
             continue
         parametres, resultat = appel["parametres"], json.loads(appel["resultat"])
         if appel["outil"] == "chercher_accidents" and resultat["resultats"]:
-            essais = _sans_doublon([" ".join(parametres[nom].split()) for nom in FORMULATIONS if nom in parametres])
-            filtres = {nom: v for nom, v in parametres.items() if nom not in FORMULATIONS}
-            sans_suite.append(" puis ".join(f"« {x} »" for x in essais) + _entre_parentheses(filtres))
+            sans_suite.append(f"« {' '.join(parametres['description'].split())} »{_entre_parentheses(parametres)}")
         elif appel["outil"] == "lire_fiche":
             lues.append(f"ARIA {resultat['numero_aria']} : {resultat['titre']}")
         elif appel["outil"] == "compter":
@@ -59,6 +56,6 @@ def _sans_doublon(lignes: list[str]) -> list[str]:
 
 
 def _entre_parentheses(filtres: dict) -> str:
-    """Les filtres, dans les mots de l'outil."""
-    gardes = [f"{nom.replace('_', ' ')} : {v}" for nom, v in filtres.items() if v is not None and nom != "regrouper_par"]
+    """Les filtres, dans les mots de l'outil. La description et le nombre de fiches voulues ne sont pas des filtres."""
+    gardes = [f"{nom.replace('_', ' ')} : {v}" for nom, v in filtres.items() if v is not None and nom not in ("description", "nombre", "regrouper_par")]
     return f" ({', '.join(gardes)})" if gardes else ""

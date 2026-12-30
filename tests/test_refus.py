@@ -3,7 +3,6 @@
 from contextlib import closing
 
 import pytest
-from conftest import trois
 from test_agent import FauxModele, dit, outil
 from test_ingestion import construire, fichier, ligne
 
@@ -46,7 +45,7 @@ def test_lieu_inconnu(refuser):
 
 
 def test_mots_absents_de_toutes_les_fiches(refuser):
-    recherches = [trois("Montgolfière"), trois("montgolfiere"), trois("ballon, nacelle", annee_min=2010)]
+    recherches = [{"description": "Montgolfière"}, {"description": "montgolfiere"}, {"description": "ballon, nacelle", "annee_min": 2010}]
     texte = refuser(*(outil("chercher_accidents", **r) for r in recherches))
     assert "- Aucune fiche ne contient le mot exact « montgolfière »." in texte
     assert "- Aucune fiche ne contient un seul de ces mots exacts : ballon, nacelle, à partir de 2010." in texte
@@ -54,13 +53,13 @@ def test_mots_absents_de_toutes_les_fiches(refuser):
 
 
 def test_que_des_mots_vides_ne_prouvent_rien(refuser):
-    assert "Aucune fiche" not in refuser(outil("chercher_accidents", **trois("quel accident ?")))
+    assert "Aucune fiche" not in refuser(outil("chercher_accidents", description="quel accident ?"))
 
 
 def test_recherche_sans_suite_fiche_lue_et_comptage(refuser):
-    chlore = outil("chercher_accidents", **trois("chlore") | {"mots_techniques": "Cl2 toxique"}, pays="France")
+    chlore = outil("chercher_accidents", description="chlore", pays="France")
     texte = refuser(chlore, chlore, outil("lire_fiche", numero_aria=22222), outil("compter", pays="France"))
-    assert texte.count("- « chlore » puis « Cl2 toxique » (pays : France)") == 1
+    assert texte.count("- « chlore » (pays : France)") == 1
     assert "- ARIA 22222 : Fuite" in texte and "- 2 accidents (pays : FRANCE)" in texte
     assert "Aucune fiche" not in texte and "vérifié" not in texte
 

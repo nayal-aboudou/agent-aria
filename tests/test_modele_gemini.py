@@ -6,7 +6,6 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
-from conftest import trois
 from test_ingestion import construire, fichier, ligne
 
 from agent_aria.agent import CONSIGNE, repondre
@@ -168,7 +167,7 @@ def test_refus_du_fournisseur(serveur, reponse):
 
 def test_question_complete_avec_la_boucle(serveur, tmp_path):
     chemin, _ = construire(fichier(ligne("11111")), tmp_path)
-    modele = serveur(appel("chercher_accidents", **trois("silo")), texte("STATUT : SOURCES\nOui, à Arles (ARIA 11111)."))
+    modele = serveur(appel("chercher_accidents", description="silo"), texte("STATUT : SOURCES\nOui, à Arles (ARIA 11111)."))
     with closing(ouvrir_base(chemin)) as base:
         resultat = repondre("Un silo a-t-il pris feu ?", modele=modele, base=base, journal=Journal(tmp_path / "j.jsonl"))
     assert (resultat.etat, resultat.cites) == ("acceptee", (11111,))

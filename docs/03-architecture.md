@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.13 · État : ajout à valider · 29/12/2026
+`DOC-03` · Version 1.14 · État : ajout à valider · 30/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -150,15 +150,15 @@ erDiagram
 
 | Outil | Entrée | Sortie | Limites |
 |---|---|---|---|
-| `chercher_accidents` | la situation écrite de trois façons (150 caractères au plus chacune), et au choix : années, pays | numéro, titre, date, lieu, extrait | 5 fiches par formulation, 15 au plus sans doublon, extraits courts |
+| `chercher_accidents` | description (500 caractères au plus), et au choix : années, pays, nombre de résultats | numéro, titre, date, lieu, extrait | 10 résultats au plus, extraits courts |
 | `lire_fiche` | numéro ARIA | fiche complète, ou « introuvable » | texte très long coupé, avec la mention « coupé » |
 | `compter` | filtres, et regroupement choisi dans une liste fermée | total, détail par groupe, et fiches où le champ est vide | aucune colonne hors liste, 30 groupes au plus |
 
 Une erreur d'outil revient au modèle sous forme de message clair, pour qu'il puisse corriger sa demande. Elle n'arrête pas l'agent.
 Si un mot cherché n'est dans aucune fiche mais que son pluriel ou son singulier existe, l'outil le dit ([ADR-0011](decisions/0011-autre-nombre-signale.md)).
 
-**Trois formulations, à l'essai** ([ADR-0012](decisions/0012-mieux-retrouver-avec-d-autres-mots.md)) : les mots de l'utilisateur, ceux d'un rapport
-technique, puis le lieu et le produit. Le programme les cherche séparément et alterne les résultats, pour qu'aucune n'écrase les autres.
+**Essayé puis retiré** ([ADR-0012](decisions/0012-mieux-retrouver-avec-d-autres-mots.md)) : trois formulations par recherche. Gain de 5 fiches sur 30
+pour 6 demandées, et des recherches plus lentes.
 
 **Filtres de `compter` :** années, pays, département, commune, type d'accident, type d'événement, cause, conséquence.
 

@@ -8,10 +8,10 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 |---|---|---|---|---|
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
-| DOC-03 | [Architecture](03-architecture.md) | 1.13 | ajout à valider | 29/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.15 | ajout à valider | 29/12/2026 |
+| DOC-03 | [Architecture](03-architecture.md) | 1.14 | ajout à valider | 30/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.16 | ajout à valider | 30/12/2026 |
 | DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
-| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.3 | ajout à valider | 29/12/2026 |
+| DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.4 | ajout à valider | 30/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
 | DOC-08 | [Essai de la fiche piégée](08-fiche-piegee.md) | 1.0 | critère atteint au second essai | 28/12/2026 |
 
@@ -30,7 +30,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | [ADR-0009](decisions/0009-reponse-au-dernier-tour.md) | Au dernier tour, l'agent doit répondre | refusée seule selon le critère, gardée avec ADR-0010 pour la version 1 |
 | [ADR-0010](decisions/0010-refus-ecrit-par-le-programme.md) | Le programme écrit le texte des refus | gardée pour la version 1 par décision de Nayal, seuil de l'examen manqué d'une réponse |
 | [ADR-0011](decisions/0011-autre-nombre-signale.md) | L'outil signale le pluriel ou le singulier qui existe | gardée, critère atteint |
-| [ADR-0012](decisions/0012-mieux-retrouver-avec-d-autres-mots.md) | Mieux retrouver une fiche décrite avec d'autres mots | piste 1 choisie par Nayal, outil prêt, mesure à faire |
+| [ADR-0012](decisions/0012-mieux-retrouver-avec-d-autres-mots.md) | Mieux retrouver une fiche décrite avec d'autres mots | piste 1 écartée selon le critère et retirée, piste 2 en réserve |
 
 ## Règles
 
@@ -114,3 +114,7 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 29/12/2026 | DOC-04 | 1.15 | T-25 et T-26 ajoutés |
 | 29/12/2026 | DOC-06 | 1.3 | 30 nouvelles descriptions, pour une seule mesure |
 | 29/12/2026 | ADR-0012 | | Mise au point sur les 24 anciennes descriptions : 13 retrouvées. Outil figé avant la mesure |
+| 30/12/2026 | ADR-0012 | | Mesure faite : 14 fiches retrouvées contre 9, soit 5 de plus pour 6 demandées. Piste 1 retirée par décision de Nayal |
+| 30/12/2026 | DOC-03 | 1.14 | `chercher_accidents` reprend le contrat de l'examen |
+| 30/12/2026 | DOC-04 | 1.16 | T-25 et T-26 retirés avec l'outil |
+| 30/12/2026 | DOC-06 | 1.4 | Les 30 nouvelles descriptions ont servi et ne serviront plus |

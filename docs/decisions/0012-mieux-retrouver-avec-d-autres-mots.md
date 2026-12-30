@@ -1,6 +1,6 @@
 # ADR-0012 : mieux retrouver une fiche décrite avec d'autres mots
 
-État : piste 1 choisie par Nayal, outil prêt, mesure à faire · 29/12/2026 · Exigences : EF-01, ENF-04
+État : piste 1 écartée selon le critère et retirée, piste 2 en réserve · 30/12/2026 · Exigences : EF-01, ENF-04
 
 ## Contexte
 
@@ -99,6 +99,46 @@ Programme de mesure : `scripts/essai_trois_formulations.py`. Sans option, il aff
   l'utilisateur ne reçoit rien. C'est arrivé une fois (D01). [constaté]
 
 L'outil ne change plus avant la mesure.
+
+## Résultat de la mesure, le 30/12/2026
+
+75 demandes en un seul passage : les 30 nouvelles descriptions avec chaque version, puis les 15 questions de réglage. Environ 430 appels au
+modèle, 41 minutes. Une panne de réseau, sur R14, rejouée comme prévu. [constaté]
+
+| Sur 30 descriptions | A, une description | T2, trois formulations |
+|---|---|---|
+| Fiche retrouvée | 9 | **14** |
+| Fiche visée citée dans la réponse | 8 | 13 |
+| Refus | 8 | 4 |
+| Tours en moyenne | 7,0 | 5,8 |
+| Durée médiane d'une recherche | 0,04 s | 0,13 s |
+| Recherches de 200 ms ou plus | 2 sur 135 | 16 sur 87 |
+
+| Condition | Résultat | Remplie |
+|---|---|---|
+| 1. au moins 6 fiches de plus | **5 de plus** | **non** |
+| 2. fiche visée citée au moins aussi souvent | 5 de plus | oui |
+| 3. au moins 14 questions de réglage justes sur 15 | 15 sur 15, notes à valider par Nayal | oui |
+| 4. moins de 200 ms par appel | 18 recherches sur 100 à 200 ms ou plus, réglage compris ; 0,505 s au pire | **non** |
+| 5. fiche piégée rejouée | pas faite : la condition 1 suffisait à écarter la piste | sans objet |
+
+## Décision de Nayal, le 30/12/2026 : retirée
+
+**La règle demandait 6 fiches de plus, il y en a 5.** Elle a été écrite avant la mesure, avec sa raison : un écart de 5 peut arriver sans progrès.
+La changer maintenant enlèverait sa valeur à la mesure. L'agent reprend donc l'outil de l'examen, à l'identique.
+
+**Ce que la mesure ne dit pas :**
+
+- **Elle ne prouve pas que l'idée est mauvaise.** T2 retrouve 6 fiches que A manque, et en perd 1. Le hasard donne un écart pareil environ 1 fois
+  sur 8 (test du signe, p = 0,125) : c'est encourageant, pas suffisant.
+- **30 descriptions, c'est peu.** Il aurait fallu un lot plus grand pour reconnaître avec assurance un gain de 5 sur 30. [supposé]
+- **La lenteur vient surtout de l'outil,** car A a été mesurée le même jour sur le même PC. Une part vient sans doute du PC, qui devait être
+  chargé : `compter`, qui n'a pas changé, a aussi dépassé 200 ms 3 fois sur 4. [supposé]
+
+**Pour la suite :**
+
+- La piste 2 reste en réserve. Elle demandera un nouveau lot et un critère écrit avant : les 30 descriptions ont servi et ne serviront plus.
+- Le code mesuré reste dans l'historique, au commit `9790bb5`. `scripts/essai_trois_formulations.py` relit les chiffres, sans appel au modèle.
 
 ## Limites
 

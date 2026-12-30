@@ -6,7 +6,6 @@ Aucune vraie question d'examen ici : elles sont inventées, avec un faux modèle
 import mesurer_agent
 import passer_examen
 import pytest
-from conftest import trois
 from passer_examen import A_LIRE, FAUSSE, JUSTE, ExamenRefuse, JournalExamen, modifications, nombres, notes_finales, noter, poser, premieres_reponses, rapport
 from test_agent import FauxModele, base, dit, outil  # noqa: F401  (base est une fixture)
 
@@ -15,7 +14,7 @@ from agent_aria.modele import ModeleIndisponible
 SILO = {"id": "X1", "type": "trouver", "question": "Un silo a-t-il pris feu ?", "attendu": "Oui, à Arles.", "fiches": [11111]}
 LUNE = {"id": "X2", "type": "rien", "question": "Et sur la Lune ?", "attendu": "Rien dans la base."}
 COMBIEN = {"id": "X3", "type": "compter", "question": "Combien en 2019 ?", "attendu": "1 162", "valeur": 1162}
-TROUVE = (outil("chercher_accidents", **trois("silo")), dit("STATUT : SOURCES\nOui, à Arles (ARIA 11111)."))
+TROUVE = (outil("chercher_accidents", description="silo"), dit("STATUT : SOURCES\nOui, à Arles (ARIA 11111)."))
 REFUSE = dit("STATUT : REFUS")
 
 
