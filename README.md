@@ -7,15 +7,19 @@ leurs numéros. Un programme vérifie chaque numéro avant l'affichage. S'il ne 
 
 **État : version 1 évaluée, avec une page de démonstration sur ton PC.**
 
-## Exemple
+## Démonstration
 
-> **Question :** Une cuve mobile sans étiquette contenait encore de l'acide quand on l'a remplie d'eau de Javel. Qu'a changé l'usine ensuite ?
->
-> **Réponse :** Suite à cet accident, l'usine a amélioré ses procédures d'étiquetage des réservoirs et a mis en place un test préalable
-> d'identification du contenu avant tout remplissage (comprenant un contrôle du pH et un test au iodure de potassium) ARIA 19228.
+Trois questions posées à la page, avec le vrai modèle, le 31/12/2026. Les réponses sont affichées sans retouche.
 
-C'est une vraie réponse, copiée sans retouche : une recherche, une fiche lue, 5 secondes. On peut la contrôler dans la
-[fiche officielle](https://www.aria.developpement-durable.gouv.fr/accident/19228/).
+**Trouver : l'agent cherche, lit la fiche, puis répond en la citant.**
+
+![Question sur une cuve sans étiquette remplie d'eau de Javel. L'agent cherche, lit la fiche ARIA 19228 et répond que l'usine a amélioré l'étiquetage et teste le contenu avant remplissage.](docs/images/demo-trouver.png)
+
+On peut contrôler cette réponse dans la [fiche officielle](https://www.aria.developpement-durable.gouv.fr/accident/19228/).
+
+| Compter : le nombre vient de la base, pas du modèle | Refuser : le numéro n'existe pas, l'agent le dit |
+|---|---|
+| ![L'agent compte 517 accidents recensés à Fos-sur-Mer.](docs/images/demo-compter.png) | ![L'agent répond que le numéro ARIA 70123 n'existe pas dans la base.](docs/images/demo-refuser.png) |
 
 ## Résultats
 
@@ -131,6 +135,7 @@ survenus à la date du jour. `Ctrl+C` arrête la page.
 
 - Réutilisation non commerciale seulement, avec le BARPI cité.
 - Le dépôt ne contient pas la base, seulement le code pour l'obtenir et la contrôler.
+- Les captures d'écran montrent de courts extraits, avec leur source. Elles seront retirées si le BARPI le demande.
 - Ses défauts sont mesurés dans le [rapport qualité](docs/05-qualite-donnees.md).
 
 ## Documentation

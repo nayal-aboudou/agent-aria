@@ -1,6 +1,6 @@
 # Matrice de traçabilité
 
-`DOC-04` · Version 1.20 · État : ajout à valider · 31/12/2026
+`DOC-04` · Version 1.21 · État : ajout à valider · 31/12/2026
 
 Elle répond à deux questions : « pourquoi ce morceau existe-t-il ? » et « comment sait-on que cette exigence est tenue ? ».
 État possible : à faire, en cours, réussi, échoué.
@@ -22,7 +22,7 @@ Elle répond à deux questions : « pourquoi ce morceau existe-t-il ? » et « c
 | ENF-04 | C3 | ADR-0002, ADR-0007, ADR-0012 | T-13 : durée mesurée sur les questions de réglage | 3 | réussi |
 | ENF-05 | C6, C7 | ADR-0003, ADR-0006, ADR-0009 | T-14 : arrêt au plafond avec un faux modèle | 5 | réussi |
 | ENF-06 | C2, C4, C10 | ADR-0002, ADR-0004, ADR-0013 | T-15 : écriture refusée, requête piégée neutralisée, fiche piégée sans effet | 4 et 5 | réussi |
-| ENF-07 | C1, C10 | ADR-0001, ADR-0013 | T-16 : aucune donnée suivie par Git, BARPI cité dans le README | 7 | en cours |
+| ENF-07 | C1, C10 | ADR-0001, ADR-0013 | T-16 : aucune donnée suivie par Git, BARPI cité dans le README | 7 | réussi |
 | ENF-08 | C6 | ADR-0003, ADR-0006 | T-17 : les tests de la boucle passent avec un faux modèle ; T-21 : le client Gemini passe avec un faux serveur, sans changer la boucle | 5 | réussi |
 
 « Réussi » pour EF-04, EF-09, ENF-01, ENF-02, ENF-05 et ENF-08 veut dire : avec un faux modèle. Ces garanties viennent du programme, pas du modèle.
@@ -34,6 +34,7 @@ T-25 et T-26 vérifiaient l'outil essayé dans ADR-0012. Ils ont été retirés 
 T-12 a été fait le 30/12/2026 sur le PC de Nayal, depuis un clone neuf : base identique à l'originale, 315 tests réussis, une question posée au vrai
 modèle. Il manque l'essai par une autre personne, possible quand le dépôt sera public.
 T-16 a été fait une première fois le 30/12/2026, sur les 25 commits et les 76 fichiers déjà envoyés : aucun fichier de données, aucune clé, aucune
-adresse personnelle. Les extraits d'ARIA recopiés dans le dépôt font environ 150 mots, et le plus long 18 mots. Le contrôle est à refaire sur le
-commit qui sera publié.
+adresse personnelle. Les extraits d'ARIA recopiés dans le dépôt font environ 150 mots, et le plus long 18 mots. Ce contrôle a été refait le
+31/12/2026 sur 3fa4de6, après sa publication : 26 commits, 82 fichiers, même résultat. Les trois captures du README ont ensuite été relues une par
+une : aucune donnée personnelle, une seule fiche résumée (ARIA 19228), BARPI cité à côté.
 Trois questions de réglage ont aussi réussi avec le vrai modèle (ADR-0006), ce qui ne suffit pas pour valider EF-06.

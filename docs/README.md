@@ -9,8 +9,8 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | DOC-01 | [Cadrage et méthode](01-cadrage.md) | 1.1 | validé | 26/12/2026 |
 | DOC-02 | [Exigences](02-exigences.md) | 1.0 | validé | 26/12/2026 |
 | DOC-03 | [Architecture](03-architecture.md) | 1.15 | ajout à valider | 30/12/2026 |
-| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.20 | ajout à valider | 31/12/2026 |
-| DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.0 | validé | 26/12/2026 |
+| DOC-04 | [Matrice de traçabilité](04-tracabilite.md) | 1.21 | ajout à valider | 31/12/2026 |
+| DOC-05 | [Rapport qualité des données](05-qualite-donnees.md) | 1.1 | ajout à valider | 31/12/2026 |
 | DOC-06 | [Protocole d'évaluation](06-evaluation.md) | 1.4 | ajout à valider | 30/12/2026 |
 | DOC-07 | [Mesure de la recherche](07-recherche.md) | 0.4 | en rédaction | 27/12/2026 |
 | DOC-08 | [Essai de la fiche piégée](08-fiche-piegee.md) | 1.0 | critère atteint au second essai | 28/12/2026 |
@@ -125,3 +125,5 @@ Point d'entrée de la documentation. Un document absent de ce registre n'existe 
 | 30/12/2026 | DOC-04 | 1.18 | EF-09 réussie avec un faux modèle, T-27 et T-28 ajoutés |
 | 30/12/2026 | DOC-04 | 1.19 | T-16 : premier contrôle avant publication, à refaire sur le commit publié |
 | 31/12/2026 | DOC-04 | 1.20 | EF-09 : page essayée avec le vrai modèle, défaut d'affichage corrigé |
+| 31/12/2026 | DOC-05 | 1.1 | Décision de montrer des captures d'écran dans le README, retirées si le BARPI le demande |
+| 31/12/2026 | DOC-04 | 1.21 | T-16 refait sur la version publiée, ENF-07 réussi |
