@@ -140,6 +140,23 @@ def lire(base: sqlite3.Connection, numero: int) -> dict | None:
     return None if ligne is None else dict(zip((c[0] for c in curseur.description), ligne))
 
 
+def du_jour(base: sqlite3.Connection, mois_jour: str, limite: int = 7) -> tuple[int, list[dict]]:
+    """Nombre d'accidents survenus un « 12-30 », toutes années confondues, et les plus hauts sur l'échelle européenne, par année.
+
+    L'échelle est toujours écrite « 5H, 0En, 0Ec, 1M », un seul chiffre par indice : les positions sont fixes. On classe sur
+    l'indice le plus haut, puis sur la somme des quatre.
+    """
+    indices = [f"CAST(substr(echelle, {position}, 1) AS INTEGER)" for position in (1, 5, 10, 15)]
+    (total,) = base.execute("SELECT count(*) FROM accident WHERE substr(date, 6) = ?", (mois_jour,)).fetchone()
+    curseur = base.execute(
+        "SELECT numero_aria, titre, date, commune, pays, echelle, url FROM accident WHERE substr(date, 6) = ? AND echelle IS NOT NULL "
+        f"ORDER BY max({', '.join(indices)}) DESC, {' + '.join(indices)} DESC, numero_aria LIMIT ?",
+        (mois_jour, limite),
+    )
+    noms = [colonne[0] for colonne in curseur.description]
+    return total, sorted((dict(zip(noms, ligne)) for ligne in curseur), key=lambda fiche: (fiche["date"], fiche["numero_aria"]))
+
+
 def valeurs(base: sqlite3.Connection, colonne: str) -> list[str]:
     """Valeurs présentes dans la base pour le pays, le département ou la commune."""
     if colonne not in COLONNES:

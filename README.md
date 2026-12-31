@@ -5,7 +5,7 @@ Un agent qui retrouve les leçons des accidents industriels passés, et cite ses
 On lui pose une question en français. Il choisit ses outils, cherche dans les 65 760 fiches de la base ARIA, lit celles qui comptent, puis répond avec
 leurs numéros. Un programme vérifie chaque numéro avant l'affichage. S'il ne trouve rien, il le dit.
 
-**État : version 1 évaluée, page de démonstration à faire.**
+**État : version 1 évaluée, avec une page de démonstration sur ton PC.**
 
 ## Exemple
 
@@ -104,6 +104,15 @@ Puis :
 ```shell
 uv run python -m agent_aria.interface "Que retenir des incendies de silos ?"
 ```
+
+Ou depuis une page web, visible sur ton PC seulement :
+
+```shell
+uv run python -m agent_aria.page
+```
+
+Ouvre ensuite http://127.0.0.1:8765. La page montre la réponse, les fiches citées et chaque étape suivie par l'agent. L'accueil liste les accidents
+survenus à la date du jour. `Ctrl+C` arrête la page.
 
 - Git ignore le fichier `.env` : la clé ne part jamais dans le dépôt.
 - En version gratuite, Google peut utiliser les textes envoyés : n'y mets rien de personnel.

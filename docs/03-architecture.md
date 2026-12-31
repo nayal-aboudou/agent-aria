@@ -1,6 +1,6 @@
 # Architecture
 
-`DOC-03` · Version 1.14 · État : ajout à valider · 30/12/2026
+`DOC-03` · Version 1.15 · État : ajout à valider · 30/12/2026
 
 L'ordre des parties est celui d'un entretien de system design : besoins, ordres de grandeur, vue d'ensemble, données,
 contrats, zoom sur le cœur, pannes, passage à l'échelle.
@@ -284,7 +284,7 @@ agent-aria/
   docs/            documents numérotés, registre, décisions
   scripts/         contrôle de la traçabilité
   sources/         fiche du fichier officiel attendu, liste fermée des libellés
-  src/agent_aria/  téléchargement, ingestion, recherche, outils, modele, modele_gemini, consigne, agent, garde_fous, journal, evaluation, interface
+  src/agent_aria/  téléchargement, ingestion, recherche, outils, modele, modele_gemini, consigne, agent, garde_fous, journal, evaluation, interface, page, rendu, statique/
   tests/           un fichier par composant
   evaluation/      15 questions de réglage, 30 questions d'examen, rapports
   data/            fichier brut et base (jamais dans Git)
