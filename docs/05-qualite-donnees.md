@@ -1,6 +1,6 @@
 # Rapport qualité des données
 
-`DOC-05` · Version 1.1 · État : ajout à valider · 31/12/2026
+`DOC-05` · Version 1.2 · État : ajout à valider · 31/12/2026
 
 Tous les chiffres sont **[constaté]**, sauf mention contraire. Pour les refaire : `uv run python scripts/profil_donnees.py`. Les
 mesures marquées (*) ont été faites à part, une seule fois.
@@ -87,6 +87,6 @@ Deux textes officiels ne disent pas la même chose :
 **Conséquence proposée :** on continue en local, le dépôt ne contient aucune donnée, et on demande l'accord écrit du BARPI avant de mettre
 une démonstration en ligne (étape 7). Adresse donnée dans le fichier : barpi@developpement-durable.gouv.fr.
 
-**Décision de Nayal, le 31/12/2026 :** le README montre trois captures d'écran de la page, avec la source. La demande d'accord est partie au
+**Décision de Nayal, le 31/12/2026 :** le README montre quatre captures d'écran de la page, avec la source. La demande d'accord est partie au
 BARPI le 30/12/2026, sans réponse à ce jour. La base n'est pas publiée, et aucune version en ligne n'est ouverte. Si le BARPI le demande, les
 captures sont retirées.

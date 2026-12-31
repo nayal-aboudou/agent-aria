@@ -9,13 +9,24 @@ leurs numéros. Un programme vérifie chaque numéro avant l'affichage. S'il ne 
 
 ## Démonstration
 
-Trois questions posées à la page, avec le vrai modèle, le 31/12/2026. Les réponses sont affichées sans retouche.
+La page telle qu'elle s'affiche, puis trois questions posées avec le vrai modèle, le 31/12/2026. Les textes ne sont
+pas retouchés ; seul le bas des pages de réponse est coupé.
 
-**Trouver : l'agent cherche, lit la fiche, puis répond en la citant.**
+### 1. L'accueil
+
+On tape sa question, ou on clique sur un exemple. En dessous, la page montre les accidents survenus à la même date dans le passé.
+
+![Page d'accueil : titre « Que s'est-il déjà passé ? », champ de question, quatre exemples, puis sept accidents survenus un 31 décembre avec leur gravité.](docs/images/demo-accueil.png)
+
+### 2. Une réponse avec sa source
+
+L'agent cherche, lit la fiche, puis répond en la citant. Ses étapes sont affichées à droite.
 
 ![Question sur une cuve sans étiquette remplie d'eau de Javel. L'agent cherche, lit la fiche ARIA 19228 et répond que l'usine a amélioré l'étiquetage et teste le contenu avant remplissage.](docs/images/demo-trouver.png)
 
 On peut contrôler cette réponse dans la [fiche officielle](https://www.aria.developpement-durable.gouv.fr/accident/19228/).
+
+### 3. Compter, ou refuser
 
 | Compter : le nombre vient de la base, pas du modèle | Refuser : le numéro n'existe pas, l'agent le dit |
 |---|---|
